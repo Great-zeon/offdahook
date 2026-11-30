@@ -1,5 +1,5 @@
 # Off Da Hook Salon Suites — Payment & Email Readiness Matrix
-**Code Baseline:** `ae6b58f418e4f2db66cf797bc8603e9b5358070c`  
+**HEAD Commit:** `bd28f5759cf32c4016516b708e08fb9bfd485cab` *(Preserved Stripe/Outbox Baseline: `ae6b58f418e4f2db66cf797bc8603e9b5358070c`)*  
 **Audit Standard:** Zero-Trust Fact Verification (`PASS`, `FAIL`, `BLOCKED`, `NOT CONFIGURED`, `NOT TESTED`, or `NOT IMPLEMENTED`)  
 
 > [!IMPORTANT]
@@ -7,7 +7,7 @@
 
 | Area / Requirement | Current Code & Environment State | Classification | Missing Owner / Developer Dependency |
 | :--- | :--- | :---: | :--- |
-| **Source-code Stripe integration** | Server-side Checkout, integer-cents intent persistence, signature verification, shared validation implemented (`66/66` local checks) | **PASS** *(Source / Local Only)* | Live deployed execution still pending below |
+| **Source-code Stripe integration** | Server-side Checkout, integer-cents intent persistence, signature verification, shared validation implemented (`80/80` local automated checks in `test_payment_integrity_suite.py`) | **PASS** *(Source / Local Only)* | Live deployed execution still pending below |
 | **Stripe account ownership** | Awaiting owner confirmation of existing/new business Stripe account & country of legal registration | **NOT CONFIGURED** | Owner confirmation & account setup |
 | **Stripe business verification** | Identity, tax ID, and legal entity KYC not yet confirmed | **BLOCKED** | Owner Stripe onboarding |
 | **Test API credentials** | Not configured in local environment; awaiting Preview keys (`sk_test_...`, `whsec_...`) | **NOT CONFIGURED** | Owner Stripe Test-Mode keys entered in Vercel Preview |

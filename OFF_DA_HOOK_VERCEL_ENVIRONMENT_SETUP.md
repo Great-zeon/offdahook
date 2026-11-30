@@ -10,7 +10,7 @@ All variables below are verified directly in source code (`api/*.js`). `NEXT_PUB
 
 | Variable | Purpose & Code Reference | Preview (Staging) | Production | Provided By & Classification |
 | :--- | :--- | :--- | :--- | :--- |
-| `STOREFRONT_URL` | Canonical redirect origin for Stripe & CORS fallback ([`api/_payment-validation.js`](file:///Users/macos/Downloads/offdahook/api/_payment-validation.js)) | Optional (`https://<preview-url>`) | **Required** (`https://offdahook.vercel.app` or verified canonical domain) | Developer-configured app value |
+| `STOREFRONT_URL` | Canonical redirect origin for Stripe & CORS fallback ([`api/_payment-validation.js`](file:///Users/macos/Downloads/offdahook/api/_payment-validation.js#L21-L32)) | **Required** (`https://<preview-url>` — omitting redirects checkout back to Production; note `api/contact.js` `isOriginAllowed` currently checks static `ALLOWED_ORIGINS` + `localhost` only, not `STOREFRONT_URL`) | **Required** (`https://offdahook.vercel.app` or verified canonical domain) | Developer-configured app value (**Public config**) |
 | `STRIPE_SECRET_KEY` | Stripe Checkout sessions & retrieval (`checkout.js`, `webhook.js`, `verify-session.js`) | **Required** (`sk_test_...`) | **Required** (`sk_live_...`) | Owner Stripe account (**Secret credential**) |
 | `STRIPE_WEBHOOK_SECRET` | Raw-body HMAC verification for `/api/webhook` | **Required** (Test `whsec_...`) | **Required** (Live `whsec_...`) | Owner Stripe Dashboard / Developer (**Secret credential**) |
 | `SUPABASE_URL` | Target PostgreSQL REST URL (all DB APIs) | **Required** (Staging Supabase URL) | **Required** (Production Supabase URL) | Developer infrastructure (**Public config**) |

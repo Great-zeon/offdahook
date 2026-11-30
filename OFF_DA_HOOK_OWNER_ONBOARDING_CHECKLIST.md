@@ -1,6 +1,6 @@
 # Off Da Hook Salon Suites — Business Owner Onboarding Checklist
 **Prepared For:** Shawnese Parker (Business Owner) & Lead Developer  
-**Code Baseline:** `ae6b58f418e4f2db66cf797bc8603e9b5358070c`  
+**HEAD Commit:** `bd28f5759cf32c4016516b708e08fb9bfd485cab` *(Stripe/Outbox Baseline: `ae6b58f418e4f2db66cf797bc8603e9b5358070c`)*  
 **Production Storefront Target:** `https://offdahook.vercel.app/` (Canonical domain refs: `offdahookhairsalon.com`)  
 
 ---

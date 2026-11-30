@@ -1,5 +1,5 @@
 // Off Da Hook Salon Suites - Lightweight Cache Service Worker
-const CACHE_NAME = 'odh-static-v1';
+const CACHE_NAME = 'odh-static-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -39,8 +39,10 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Stale-while-revalidate for local static assets
+  // Never cache serverless API routes; use stale-while-revalidate for static assets
   if (event.request.method === 'GET' && event.request.url.startsWith(self.location.origin)) {
+    const reqUrl = new URL(event.request.url);
+    if (reqUrl.pathname.startsWith('/api/')) return;
     event.respondWith(
       caches.match(event.request).then((cachedResponse) => {
         const fetchPromise = fetch(event.request).then((networkResponse) => {

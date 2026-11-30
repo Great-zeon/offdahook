@@ -24,7 +24,7 @@
 ## 3. Code-Verified Integration Requirements (No Invented Keys)
 
 Direct inspection of `api/*.js`, `main.js`, and HTML files confirms:
-- **Publishable Key (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` / `pk_...`):** **NOT USED** anywhere in the codebase. Frontend redirects directly to the hosted Stripe Checkout URL returned by `POST /api/checkout`. (It remains unused boilerplate in `.env.example`.)
+- **Publishable Key (`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` / `pk_...`):** **NOT USED** anywhere in the codebase and removed from `.env.example`. Frontend redirects directly to the hosted Stripe Checkout URL returned by `POST /api/checkout`. (An unused Settings input placeholder still exists in `admin.html`, which does not configure server env vars.)
 - **Required Stripe Variables Used by Code:**
   1. `STRIPE_SECRET_KEY` — Used in [`api/checkout.js`](file:///Users/macos/Downloads/offdahook/api/checkout.js#L18), [`api/webhook.js`](file:///Users/macos/Downloads/offdahook/api/webhook.js#L20), and [`api/verify-session.js`](file:///Users/macos/Downloads/offdahook/api/verify-session.js#L19).
   2. `STRIPE_WEBHOOK_SECRET` — Used in [`api/webhook.js`](file:///Users/macos/Downloads/offdahook/api/webhook.js#L50) for raw-body signature verification.

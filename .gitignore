@@ -1,8 +1,14 @@
 node_modules/
 .env
-.env.local
+.env.*
+!.env.example
 .DS_Store
 Thumbs.db
 *.log
 .vercel/
+.netlify/
+.chrome_temp*/
+qa_screenshots/
+*.png
+temp_measure.html
 

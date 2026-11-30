@@ -86,7 +86,7 @@ html {
   font-size: 17px;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
   width: 100%;
 }
@@ -97,7 +97,7 @@ body {
   color: var(--text-primary);
   line-height: 1.7;
   font-size: 17px;
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
   width: 100%;
   position: relative;
@@ -894,6 +894,8 @@ ul, ol {
   font-size: 12.5px;
   font-weight: 600;
   color: var(--pink-deep);
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .pulse-dot {
@@ -1357,6 +1359,7 @@ ul, ol {
   padding: 100px 0;
   background: var(--bg-soft);
   position: relative;
+  overflow-x: clip;
 }
 
 .section-header {
@@ -2918,11 +2921,14 @@ ul, ol {
   background: var(--bg-soft);
   position: relative;
   scroll-margin-top: 140px;
+  overflow: hidden;
 }
 
 .transformations-carousel-wrapper {
   position: relative;
   width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .trans-mobile-controls {
@@ -2961,6 +2967,8 @@ ul, ol {
     overflow: hidden;
     padding: 0 2px 10px;
     margin-top: 26px;
+    width: 100%;
+    max-width: 100%;
   }
 
   .trans-mobile-controls {
@@ -3040,25 +3048,6 @@ ul, ol {
     background: var(--grad-pink-purple);
     box-shadow: 0 0 10px rgba(255, 46, 147, 0.5);
   }
-}
-
-@media (max-width: 420px) {
-  .trans-mobile-controls {
-    gap: 5px;
-  }
-  .trans-mobile-arrow {
-    width: 32px;
-    height: 32px;
-  }
-  .trans-dash-tab {
-    padding: 5px 9px;
-    font-size: 11px;
-    gap: 4px;
-  }
-  .trans-dash-tab .dash-sub {
-    display: none !important;
-  }
-}
 
   .transformations-duo-grid {
     display: flex !important;
@@ -3123,6 +3112,25 @@ ul, ol {
     background: var(--grad-pink-purple);
     box-shadow: 0 2px 10px rgba(255, 46, 147, 0.45);
   }
+}
+
+@media (max-width: 420px) {
+  .trans-mobile-controls {
+    gap: 5px;
+  }
+  .trans-mobile-arrow {
+    width: 32px;
+    height: 32px;
+  }
+  .trans-dash-tab {
+    padding: 5px 9px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .trans-dash-tab .dash-sub {
+    display: none !important;
+  }
+}
 
 .compare-luxury-card {
   background: #FFFFFF;
@@ -3418,11 +3426,15 @@ ul, ol {
 .services-section {
   padding: 100px 0;
   background: var(--bg-white);
+  position: relative;
+  overflow-x: clip;
 }
 
 .services-slider-wrapper {
   position: relative;
   width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .services-grid {
@@ -3700,11 +3712,13 @@ ul, ol {
 .reviews-section {
   padding: 100px 0;
   background: var(--bg-soft);
+  overflow-x: clip;
 }
 
 .reviews-owl-carousel {
   position: relative;
   margin-top: 36px;
+  overflow: hidden;
 }
 
 .reviews-owl-carousel .owl-stage {
@@ -4799,7 +4813,17 @@ section {
   transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
               transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
               visibility 0.8s;
+  animation: preloaderAutoDismiss 0.5s 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   pointer-events: all;
+}
+
+@keyframes preloaderAutoDismiss {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: scale(1.02);
+  }
 }
 
 .site-preloader.preloader-hidden {
@@ -4993,6 +5017,7 @@ section {
   max-width: 1380px;
   margin: 0 auto;
   padding: 0 20px;
+  overflow-x: clip;
 }
 
 .mosaic-grid-layout {
@@ -5227,7 +5252,13 @@ section {
 
   /* Hero adjustments */
   .hero-title {
-    font-size: 36px !important;
+    font-size: clamp(26px, 7vw, 34px) !important;
+    line-height: 1.18 !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+  }
+  .hero-title br {
+    display: none !important;
   }
   .hero-visual-marquee {
     height: 400px !important;
@@ -5243,11 +5274,15 @@ section {
   .nav-wrapper {
     top: 8px;
     padding: 0 8px;
+    width: 100%;
+    box-sizing: border-box;
   }
   .nav-pill {
     padding: 5px 8px 5px 10px !important;
     gap: 4px !important;
-    max-width: 100%;
+    max-width: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
   .brand-logo {
     gap: 6px !important;
@@ -5290,6 +5325,7 @@ section {
     top: -3px !important;
     right: -3px !important;
   }
+  .nav-cta-group .btn-action-solid,
   .nav-cta-group .btn-pill-primary {
     padding: 6px 10px !important;
     font-size: 11px !important;
@@ -7943,6 +7979,7 @@ section {
    ========================================================================== */
 .mission-statement-badge {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 6px 16px;
@@ -7956,6 +7993,8 @@ section {
   text-transform: uppercase;
   margin-bottom: 14px;
   box-shadow: 0 4px 18px rgba(255, 46, 147, 0.08);
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .mission-statement-quote {
@@ -7965,6 +8004,18 @@ section {
   color: var(--text-primary);
   text-transform: none;
   letter-spacing: normal;
+}
+
+@media (max-width: 600px) {
+  .mission-statement-badge {
+    border-radius: 16px;
+    padding: 8px 12px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .mission-statement-quote {
+    font-size: 13px;
+  }
 }
 
 /* ==========================================================================
@@ -8854,4 +8905,17 @@ section {
   font-size: 10.5px;
   font-weight: 700;
   display: inline-block;
+}
+
+/* Visually hidden utility for semantic accessibility & SEO heading hierarchy */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

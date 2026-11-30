@@ -1,0 +1,27 @@
+# OFF DA HOOK — FINAL OWNER INPUT REGISTER
+**Prepared For:** Shawnese Parker (Business Owner, Off Da Hook Salon Suites)  
+**Prepared:** November 12, 2026  
+**Repository Baseline:** `bd28f5759cf32c4016516b708e08fb9bfd485cab` (`origin/main`)  
+**Security Policy:** **NEVER** send passwords, bank login credentials, SSN/full Tax ID scans, Stripe secret keys (`sk_live_...` / `sk_test_...`), webhook secrets (`whsec_...`), or Resend API keys (`re_...`) in chat, email, or WhatsApp. Share access only through official dashboard team/delegate invites or direct entry into Vercel/Stripe/Resend settings.
+
+---
+
+## 1. Consolidated Decisions & Inputs Required from Shawnese
+
+| ID | Required Input / Confirmation | Why It Blocks Staging / Launch | Exact Question for Shawnese | Secure Handover Method | Status |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **OWN-01** | **Confirmed Merchant Notification Inbox** (`MERCHANT_ALERT_EMAIL`) | Hardcoded `offdahooksalon@gmail.com` fallback was purged; PostgreSQL outbox and [`webhook.js`](file:///Users/macos/Downloads/offdahook/api/webhook.js) fail closed until a real confirmed inbox is configured. | Which exact email address do you check daily and want **paid order alerts** and **inventory shortfall warnings** delivered to? | Reply with the email address only (e.g., `...@...`). | **PENDING** |
+| **OWN-02** | **Confirmed Contact & Suite Inquiry Inbox** (`CONTACT_ALERT_EMAIL`) | `#contact-page-form` and `#suite-contact-form` dispatch to `CONTACT_ALERT_EMAIL` (or fall back to `MERCHANT_ALERT_EMAIL`). | Should website **Contact & Suite Inquiry** submissions go to the same inbox as order alerts, or a separate inbox? | Confirm same inbox or provide address. | **PENDING** |
+| **OWN-03** | **Confirmed Career Application Inbox** (`CAREER_ALERT_EMAIL`) | `#career-application-form` dispatches to `CAREER_ALERT_EMAIL` (or falls back to `CONTACT_ALERT_EMAIL` -> `MERCHANT_ALERT_EMAIL`). | Should **Career Applications** route to your primary inbox or a separate recruiting/salon inbox? | Confirm same inbox or provide address. | **PENDING** |
+| **OWN-04** | **Domain Ownership & Delegated DNS Access** (`offdahookhairsalon.com`) | [`_notification-outbox.js`](file:///Users/macos/Downloads/offdahook/api/_notification-outbox.js#L32) defaults `RESEND_FROM_EMAIL` to `Off Da Hook Salon Suites <orders@offdahookhairsalon.com>`. Domain must be verified with Resend SPF/DKIM DNS records without breaking existing email `MX`/`SPF`. | Do you currently own `offdahookhairsalon.com` (and at which registrar, e.g., GoDaddy/Namecheap/Cloudflare)? Can you add the developer as a **delegate DNS user** so Resend verification records can be added safely? | Grant registrar delegate invite (never share account password). | **PENDING** |
+| **OWN-05** | **Stripe Legal Registration Country** | Determines Stripe platform eligibility, tax rules, and legal underwriting (must not be assumed US solely from Rosedale, NY salon suite address). | In which **country** is Off Da Hook Salon Suites legally registered as a business (e.g., United States LLC / Sole Proprietorship, or another country)? | Confirm country and entity type in text (no sensitive ID numbers in chat). | **PENDING** |
+| **OWN-06** | **Stripe Account Ownership & Verification (KYC) Status** | Live charges cannot be enabled until the business-owned Stripe account completes identity, EIN/Tax ID, and business representative verification (`ACT-03` Test mode / Production live mode). | Do you already own a Stripe business account, and does **Settings → Business details / Account status** show **Verified / Charges enabled**, or is KYC onboarding still pending? | Confirm status verbally/in text; invite developer with **Developer** role inside Stripe Dashboard if assistance is needed. | **PENDING** |
+| **OWN-07** | **Payout Bank Account Configuration** | Even after verification, customer funds cannot settle unless a business checking account & routing details matching the legal entity are linked and verified in Stripe. | Is your business checking account connected and showing **Payouts enabled** in Stripe Dashboard? | Confirm **Yes / Pending** only (never send routing/account numbers in chat). | **PENDING** |
+| **OWN-08** | **Careers Form Portfolio/Resume URL vs. File Upload** | Currently [`careers.html`](file:///Users/macos/Downloads/offdahook/careers.html) collects Instagram/Portfolio/Resume links (and [`api/contact.js`](file:///Users/macos/Downloads/offdahook/api/contact.js#L48-L54) explicitly rejects unsupported attachment payloads). Adding direct PDF/DOCX uploads requires external storage/antivirus scanning. | Are Instagram / portfolio / Google Drive resume links acceptable for launch, or do you require direct PDF/Word file uploads on the careers page before go-live? | Confirm **Links sufficient for launch** or **File upload required**. | **PENDING** |
+
+---
+
+## 2. Optional Pre-Staging Confirmations (Developer-Supported, Owner-Approved)
+
+- **Staging Test Inboxes & Test Purchase Authorization (`ACT-03` / `ACT-04`):** Approve running Stripe Test-Mode test card transactions (`4242...`) and routing staging test alerts/contact inquiries to designated test inboxes (never sending staging test emails to real customers).
+- **Production Manager PIN (`ADMIN_PIN`):** Shawnese should choose a private strong passphrase/PIN for [`admin.html`](file:///Users/macos/Downloads/offdahook/admin.html) to be entered directly into **Vercel Production → Environment Variables** before go-live (replacing any legacy default hint like `offdahook2026`).
