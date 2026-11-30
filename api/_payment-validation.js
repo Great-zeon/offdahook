@@ -10,6 +10,8 @@ const STORE_CONFIG = {
   ALLOWED_SESSION_REGEX: /^cs_(test|live)_[a-zA-Z0-9]+$/,
   ALLOWED_ORIGINS: [
     'https://offdahook.vercel.app',
+    'https://offdahookmockup.netlify.app',
+    'https://offdahook.netlify.app',
     'https://www.offdahookhairsalon.com',
     'https://offdahookhairsalon.com'
   ]
@@ -19,7 +21,7 @@ const STORE_CONFIG = {
  * Resolves a safe storefront origin against strict allowlist
  */
 function resolveSafeOrigin(reqOrigin) {
-  const canonicalUrl = process.env.STOREFRONT_URL || 'https://offdahook.vercel.app';
+  const canonicalUrl = process.env.STOREFRONT_URL || 'https://offdahookhairsalon.com';
   if (reqOrigin) {
     if (STORE_CONFIG.ALLOWED_ORIGINS.includes(reqOrigin)) {
       return reqOrigin;

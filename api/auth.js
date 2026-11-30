@@ -65,7 +65,7 @@ module.exports = async (req, res) => {
     console.error('CRITICAL: ADMIN_PIN environment variable is not defined.');
     return res.status(503).json({
       success: false,
-      error: 'Admin authentication is not configured on the server. Please define ADMIN_PIN in Vercel.'
+      error: 'Admin authentication is not configured on the server. Please define ADMIN_PIN in server environment.'
     });
   }
 

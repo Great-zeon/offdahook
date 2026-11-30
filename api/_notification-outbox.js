@@ -308,6 +308,8 @@ async function enrichOrderNotifications(supabase, {
 
   const merchantListHtml = (items || []).map(i => `<li>${escapeHtml(i.title || i.id)} &times; ${Number(i.qty) || 1}</li>`).join('');
 
+  const adminUrl = `${process.env.STOREFRONT_URL || 'https://offdahookhairsalon.com'}/admin.html`;
+
   const merchantBody = isShortfall
     ? `<div style="font-family:sans-serif; padding:20px; color:#222;">
          <h2 style="color:#DC2626;">⚠️ ACTION REQUIRED: Inventory Shortfall on Paid Order ${escapeHtml(orderId)}</h2>
@@ -316,7 +318,7 @@ async function enrichOrderNotifications(supabase, {
          <p style="color:#B91C1C; font-weight:bold;">One or more items exceeded available stock. Zero stock was deducted, and the order has been preserved with status 'Backordered_Action_Required'.</p>
          <h3>Shortfall Details:</h3>
          <pre style="background:#F3F4F6; padding:12px; border-radius:6px;">${escapeHtml(JSON.stringify(shortfallDetails || [], null, 2))}</pre>
-         <p><a href="https://offdahook.vercel.app/admin.html" style="background:#DC2626; color:#fff; padding:10px 16px; text-decoration:none; border-radius:4px;">Open Admin Dashboard</a></p>
+         <p><a href="${adminUrl}" style="background:#DC2626; color:#fff; padding:10px 16px; text-decoration:none; border-radius:4px;">Open Admin Dashboard</a></p>
        </div>`
     : `<div style="font-family:sans-serif; padding:20px; color:#222;">
          <h2>🎉 New Crown Order Received: ${escapeHtml(orderId)}</h2>
@@ -325,7 +327,7 @@ async function enrichOrderNotifications(supabase, {
          <p><strong>Shipping Address:</strong><br>${formattedAddress}</p>
          <h3>Items to Fulfill:</h3>
          <ul>${merchantListHtml}</ul>
-         <p><a href="https://offdahook.vercel.app/admin.html" style="background:#FF539B; color:#fff; padding:10px 16px; text-decoration:none; border-radius:4px;">Open Admin Dashboard</a></p>
+         <p><a href="${adminUrl}" style="background:#FF539B; color:#fff; padding:10px 16px; text-decoration:none; border-radius:4px;">Open Admin Dashboard</a></p>
        </div>`;
 
   const customerBody = isShortfall
