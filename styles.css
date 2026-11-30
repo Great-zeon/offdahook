@@ -290,7 +290,7 @@ ul, ol {
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: #5E5B6A;
 }
 
 .nav-links {
@@ -4062,21 +4062,28 @@ ul, ol {
 .site-footer {
   background: #0A090D;
   color: #FFFFFF;
-  padding: 80px 0 40px;
+  padding: 64px 0 36px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .footer-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 48px;
-  margin-bottom: 60px;
+  gap: 36px;
+  margin-bottom: 48px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .footer-grid {
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 40px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .footer-grid {
+    grid-template-columns: 1.4fr 1fr 1.1fr 1fr;
+    gap: 36px;
   }
 }
 
