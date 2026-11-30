@@ -2866,52 +2866,106 @@ document.addEventListener('DOMContentLoaded', () => {
       viewport.addEventListener('mouseleave', startAutoplay);
     }
 
-    // Touch and swipe gesture support for mobile & tablet (smooth & fast)
+    // Touch and swipe gesture support for mobile & tablet (smooth & responsive)
     if (viewport) {
       let touchStartX = 0;
       let touchStartY = 0;
+      let touchCurrentX = 0;
+      let touchCurrentY = 0;
       let touchStartTime = 0;
       let isTrackingTouch = false;
+      let isHorizontalSwipe = false;
 
       viewport.addEventListener('touchstart', (e) => {
         if (!e.touches || e.touches.length > 1) return;
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
+        touchCurrentX = touchStartX;
+        touchCurrentY = touchStartY;
         touchStartTime = performance.now();
         isTrackingTouch = true;
+        isHorizontalSwipe = false;
         stopAutoplay();
       }, { passive: true });
 
-      viewport.addEventListener('touchend', (e) => {
-        if (!isTrackingTouch) return;
-        isTrackingTouch = false;
-        startAutoplay();
+      viewport.addEventListener('touchmove', (e) => {
+        if (!isTrackingTouch || !e.touches || !e.touches.length) return;
+        touchCurrentX = e.touches[0].clientX;
+        touchCurrentY = e.touches[0].clientY;
+        const diffX = touchCurrentX - touchStartX;
+        const diffY = touchCurrentY - touchStartY;
 
-        if (!e.changedTouches || !e.changedTouches.length) return;
-        const touchEndX = e.changedTouches[0].clientX;
-        const touchEndY = e.changedTouches[0].clientY;
-        const diffX = touchEndX - touchStartX;
-        const diffY = touchEndY - touchStartY;
+        // If movement exceeds small threshold, check whether horizontal or vertical
+        if (!isHorizontalSwipe && (Math.abs(diffX) > 8 || Math.abs(diffY) > 8)) {
+          if (Math.abs(diffX) > Math.abs(diffY)) {
+            isHorizontalSwipe = true;
+          } else {
+            // User is scrolling the page vertically; do not intercept
+            isTrackingTouch = false;
+          }
+        }
+      }, { passive: true });
+
+      const finishTouchSwipe = (e) => {
+        if (!isTrackingTouch && !isHorizontalSwipe) {
+          startAutoplay();
+          return;
+        }
+
+        const endX = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientX : touchCurrentX;
+        const endY = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientY : touchCurrentY;
+        const diffX = endX - touchStartX;
+        const diffY = endY - touchStartY;
         const duration = performance.now() - touchStartTime;
 
-        // Valid swipe if horizontal motion is dominant
-        const isHorizontal = Math.abs(diffX) > Math.abs(diffY) * 0.6;
-        const hasDistance = Math.abs(diffX) >= 28;
-        const isQuickFlick = duration < 320 && Math.abs(diffX) >= 18 && isHorizontal;
+        isTrackingTouch = false;
+        isHorizontalSwipe = false;
+        startAutoplay();
 
-        if ((hasDistance && isHorizontal) || isQuickFlick) {
+        const isHorizontal = Math.abs(diffX) > Math.abs(diffY) * 0.5;
+        const hasDistance = Math.abs(diffX) >= 24;
+        const isQuickFlick = duration < 350 && Math.abs(diffX) >= 16;
+
+        if (isHorizontal && (hasDistance || isQuickFlick)) {
           if (diffX < 0) {
             goToSlide(currentIndex + 1);
           } else {
             goToSlide(currentIndex - 1);
           }
         }
-      }, { passive: true });
+      };
 
-      viewport.addEventListener('touchcancel', () => {
-        isTrackingTouch = false;
+      viewport.addEventListener('touchend', finishTouchSwipe, { passive: true });
+      viewport.addEventListener('touchcancel', finishTouchSwipe, { passive: true });
+
+      // Pointer / mouse drag support for hybrid and desktop screens
+      let isPointerDragging = false;
+      let pointerStartX = 0;
+      let pointerStartTime = 0;
+
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return; // Handled by touch listeners
+        if (e.button !== 0) return;
+        isPointerDragging = true;
+        pointerStartX = e.clientX;
+        pointerStartTime = performance.now();
+        stopAutoplay();
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!isPointerDragging) return;
+        isPointerDragging = false;
         startAutoplay();
-      }, { passive: true });
+        const diffX = e.clientX - pointerStartX;
+        const duration = performance.now() - pointerStartTime;
+        if (Math.abs(diffX) >= 30 || (duration < 300 && Math.abs(diffX) >= 15)) {
+          if (diffX < 0) {
+            goToSlide(currentIndex + 1);
+          } else {
+            goToSlide(currentIndex - 1);
+          }
+        }
+      });
     }
 
     // Keyboard navigation when user is focused within the section

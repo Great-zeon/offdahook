@@ -1897,7 +1897,7 @@ ul, ol {
   .contact-layout-split {
     grid-template-columns: 1.15fr 1fr;
     gap: 36px;
-    align-items: stretch;
+    align-items: start;
   }
 }
 
@@ -5896,7 +5896,7 @@ section {
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: pan-y !important;
+  touch-action: pan-y pinch-zoom;
 }
 
 .product-slider-viewport:active {
@@ -5908,7 +5908,7 @@ section {
   width: 100%;
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
-  touch-action: pan-y !important;
+  touch-action: pan-y pinch-zoom;
 }
 
 /* Slide Item (1 Product Per Slide) */
@@ -5916,7 +5916,7 @@ section {
   flex: 0 0 100%;
   width: 100%;
   box-sizing: border-box;
-  touch-action: pan-y !important;
+  touch-action: pan-y pinch-zoom;
 }
 
 /* The Grand Luxury Product Card */
@@ -5933,7 +5933,7 @@ section {
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   overflow: hidden;
   transition: border-color 0.4s ease, box-shadow 0.4s ease;
-  touch-action: pan-y !important;
+  touch-action: pan-y pinch-zoom;
 }
 
 .product-luxury-card:hover {
@@ -6025,19 +6025,18 @@ section {
 
 .product-stage-badge-bottom {
   position: absolute;
-  bottom: 20px;
-  left: 20px;
-  right: 20px;
+  bottom: 16px;
+  left: 16px;
   z-index: 10;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 10px 18px;
-  border-radius: 16px;
-  background: rgba(12, 11, 16, 0.78);
-  backdrop-filter: blur(12px);
+  gap: 10px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(12, 11, 16, 0.72);
+  backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--text-dark-sub);
 }
 
@@ -6053,7 +6052,7 @@ section {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #FFFFFF;
+  color: rgba(255, 255, 255, 0.85);
   font-weight: 600;
 }
 
@@ -6071,39 +6070,39 @@ section {
   align-items: center;
   gap: 7px;
   font-family: var(--font-display), sans-serif;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 11.5px;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #FF66B2;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .product-name-title {
   font-family: var(--font-display), sans-serif;
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 800;
-  line-height: 1.18;
+  line-height: 1.2;
   color: #FFFFFF;
   letter-spacing: -0.02em;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 /* Price & Status Line */
 .product-price-status-row {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: 14px;
+  margin-bottom: 18px;
   flex-wrap: wrap;
 }
 
 .product-price-amount {
   font-family: var(--font-display), sans-serif;
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 800;
   color: #FBD786;
-  text-shadow: 0 0 20px rgba(251, 215, 134, 0.3);
+  text-shadow: 0 0 20px rgba(251, 215, 134, 0.25);
   letter-spacing: -0.01em;
 }
 
@@ -6118,21 +6117,18 @@ section {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 8px;
-  background: rgba(52, 211, 153, 0.12);
-  border: 1px solid rgba(52, 211, 153, 0.3);
-  color: #34D399;
-  font-size: 12px;
-  font-weight: 700;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #FBD786;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .product-status-chip .dot-pulse {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #34D399;
-  box-shadow: 0 0 8px #34D399;
+  display: none !important;
 }
 
 /* Benefit Chips */
@@ -6140,21 +6136,25 @@ section {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .product-benefit-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 13px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  font-size: 12.5px;
-  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  font-weight: 500;
   color: #E2DFED;
   transition: all 0.25s ease;
+}
+
+.product-benefit-pill:nth-child(n+3) {
+  display: none !important;
 }
 
 .product-benefit-pill:hover {
@@ -6165,35 +6165,35 @@ section {
 
 /* Product Description */
 .product-editorial-desc {
-  font-size: 15px;
-  line-height: 1.68;
+  font-size: 14.5px;
+  line-height: 1.65;
   color: #B5B2C5;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 /* Included / Formula Items Inset Box */
 .product-includes-inset {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-left: 3px solid #FF2E93;
-  border-radius: 14px;
-  padding: 14px 18px;
-  margin-bottom: 28px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-left: 2px solid rgba(255, 46, 147, 0.65);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
 }
 
 .product-includes-label {
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 10.5px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: #FF66B2;
-  margin-bottom: 5px;
+  letter-spacing: 0.08em;
+  color: #FFA5D2;
+  margin-bottom: 4px;
 }
 
 .product-includes-text {
-  font-size: 13px;
-  line-height: 1.5;
-  color: #D6D3E4;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #C8C5D7;
 }
 
 /* Action CTA Buttons */
@@ -6425,11 +6425,20 @@ section {
   .product-slider-nav-arrows {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
   .product-nav-arrow {
-    width: 34px;
-    height: 34px;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #FFFFFF;
+    cursor: pointer;
+    touch-action: manipulation;
   }
 
   /* Optimized Fast Slide & Card Rendering */
@@ -6439,13 +6448,15 @@ section {
     min-width: 100%;
     max-width: 100%;
     box-sizing: border-box;
+    touch-action: pan-y pinch-zoom;
   }
 
   .product-luxury-card {
-    padding: 16px 14px;
+    padding: 18px 16px;
     border-radius: 20px;
-    gap: 14px;
+    gap: 16px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    touch-action: pan-y pinch-zoom;
   }
 
   /* Clean Product Stage: eliminate clutter and remove heavy pulse animation */
