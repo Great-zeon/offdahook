@@ -980,9 +980,9 @@ ol {
 .btn-hero-main {
   background: #110F17;
   color: #FFFFFF;
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 700;
-  padding: 15px 32px;
+  padding: 13px 26px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(216, 27, 96, 0.4);
   display: inline-flex;
@@ -1003,9 +1003,9 @@ ol {
 .btn-hero-video {
   background: #FFFFFF;
   color: var(--text-primary);
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 600;
-  padding: 15px 28px;
+  padding: 13px 24px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(15, 14, 19, 0.14);
   display: inline-flex;
@@ -1842,13 +1842,13 @@ transition: all var(--transition-normal);
 }
 
 .about-actions-group .btn-hero-main {
-  padding: 13px 28px;
-  font-size: 14.5px;
+  padding: 11px 22px;
+  font-size: 13px;
 }
 
 .about-actions-group .btn-hero-video {
-  padding: 13px 24px;
-  font-size: 14px;
+  padding: 11px 20px;
+  font-size: 13px;
   background: #FFFFFF;
   border: 1px solid rgba(0, 0, 0, 0.12);
   color: var(--text-primary);
