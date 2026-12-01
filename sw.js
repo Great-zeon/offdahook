@@ -1,5 +1,5 @@
 // Off Da Hook Salon Suites - Lightweight Network-First Service Worker
-const CACHE_NAME = 'odh-static-v5';
+const CACHE_NAME = 'odh-static-v6';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

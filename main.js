@@ -2811,14 +2811,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     carouselEl.dataset.owlInitialized = '1';
 
+    var isDesktop = window.innerWidth >= 768;
+
     $carousel.owlCarousel({
       items: 1,
       loop: true,
       margin: 0,
-      autoplay: true,
+      autoplay: isDesktop,
       autoplayTimeout: 6000,
       autoplayHoverPause: true,
-      smartSpeed: 650,
+      smartSpeed: 380,
+      dragEndSpeed: 300,
       nav: false,
       dots: false,
       touchDrag: true,
@@ -2874,8 +2877,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // Pause autoplay when shop section is offscreen
-    if ('IntersectionObserver' in window && shopSection) {
+    // Pause autoplay when shop section is offscreen (desktop only)
+    if (isDesktop && 'IntersectionObserver' in window && shopSection) {
       var shopObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
