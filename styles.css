@@ -3240,7 +3240,7 @@ transition: all var(--transition-normal);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
-  touch-action: pan-y;
+  touch-action: none;
   cursor: ew-resize;
   background: #111116;
 }
@@ -3315,6 +3315,7 @@ transition: all var(--transition-normal);
   z-index: 10;
   user-select: none;
   -webkit-user-select: none;
+  touch-action: none;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   outline: none;
 }
@@ -6161,7 +6162,9 @@ section {
 }
 
 /* Owl Carousel Container for Shop Products */
-.product-owl-carousel {
+.product-owl-carousel,
+.product-owl-carousel.owl-carousel:not(.owl-loaded) {
+  display: block;
   position: relative;
   width: 100%;
   border-radius: 32px;
@@ -6169,6 +6172,10 @@ section {
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.product-owl-carousel.owl-carousel:not(.owl-loaded) .product-slide-item:not(:first-child) {
+  display: none;
 }
 
 .product-owl-carousel:active {

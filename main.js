@@ -402,41 +402,70 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateSliderFromEvent(e) {
       const rect = compareWrapper.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientX = (e.touches && e.touches.length) ? e.touches[0].clientX : e.clientX;
+      if (typeof clientX !== 'number') return;
       const offsetX = clientX - rect.left;
-      let percentage = (offsetX / rect.width) * 100;
+      const percentage = (offsetX / rect.width) * 100;
       setSliderPosition(percentage);
     }
 
-    const startDrag = (e) => {
-      isDragging = true;
-      compareHandle.classList.add('is-active');
-      updateSliderFromEvent(e);
-    };
+    if (window.PointerEvent) {
+      compareWrapper.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        isDragging = true;
+        compareHandle.classList.add('is-active');
+        if (compareWrapper.setPointerCapture) {
+          try { compareWrapper.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        updateSliderFromEvent(e);
+      });
 
-    const stopDrag = () => {
-      if (isDragging) {
+      compareWrapper.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        updateSliderFromEvent(e);
+      });
+
+      const stopPointerDrag = (e) => {
+        if (!isDragging) return;
         isDragging = false;
         compareHandle.classList.remove('is-active');
-      }
-    };
+        if (compareWrapper.releasePointerCapture && e && e.pointerId !== undefined) {
+          try { compareWrapper.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      };
 
-    const onMove = (e) => {
-      if (!isDragging) return;
-      if (e.cancelable && e.type === 'touchmove') {
-        e.preventDefault();
-      }
-      updateSliderFromEvent(e);
-    };
+      compareWrapper.addEventListener('pointerup', stopPointerDrag);
+      compareWrapper.addEventListener('pointercancel', stopPointerDrag);
+    } else {
+      const startDrag = (e) => {
+        isDragging = true;
+        compareHandle.classList.add('is-active');
+        if (e.cancelable && e.type === 'touchstart') e.preventDefault();
+        updateSliderFromEvent(e);
+      };
 
-    compareWrapper.addEventListener('mousedown', startDrag);
-    window.addEventListener('mouseup', stopDrag);
-    window.addEventListener('mousemove', onMove);
+      const stopDrag = () => {
+        if (isDragging) {
+          isDragging = false;
+          compareHandle.classList.remove('is-active');
+        }
+      };
 
-    compareWrapper.addEventListener('touchstart', startDrag, { passive: true });
-    window.addEventListener('touchend', stopDrag);
-    window.addEventListener('touchcancel', stopDrag);
-    window.addEventListener('touchmove', onMove, { passive: false });
+      const onMove = (e) => {
+        if (!isDragging) return;
+        if (e.cancelable && e.type === 'touchmove') e.preventDefault();
+        updateSliderFromEvent(e);
+      };
+
+      compareWrapper.addEventListener('mousedown', startDrag);
+      window.addEventListener('mouseup', stopDrag);
+      window.addEventListener('mousemove', onMove);
+
+      compareWrapper.addEventListener('touchstart', startDrag, { passive: false });
+      window.addEventListener('touchend', stopDrag);
+      window.addEventListener('touchcancel', stopDrag);
+      window.addEventListener('touchmove', onMove, { passive: false });
+    }
 
     // Keyboard accessibility
     compareHandle.addEventListener('keydown', (e) => {
@@ -2756,6 +2785,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 11. Featured Products Slider Controller (Powered by Owl Carousel)
   function initFeaturedProductsSlider() {
+    var carouselEl = document.getElementById('productOwlCarousel');
+    if (!carouselEl || carouselEl.dataset.owlInitialized === '1') return;
+
     var $carousel = window.jQuery ? window.jQuery('#productOwlCarousel') : null;
     var counterDisplay = document.getElementById('currentSlideDisplay');
     var totalDisplay = document.getElementById('totalSlideDisplay');
@@ -2771,8 +2803,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (!$carousel || !$carousel.length || typeof $carousel.owlCarousel !== 'function') {
+      if (document.readyState !== 'complete') {
+        window.addEventListener('load', initFeaturedProductsSlider, { once: true });
+      }
       return;
     }
+
+    carouselEl.dataset.owlInitialized = '1';
 
     $carousel.owlCarousel({
       items: 1,
