@@ -137,6 +137,10 @@
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="styles.css">
+
+  <!-- Owl Carousel CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.carousel.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/assets/owl.theme.default.min.css">
 </head>
 
 <body>
@@ -1166,8 +1170,8 @@
         </div>
 
         <!-- Slider Viewport: 1 Product Per Slide -->
-        <div class="product-slider-viewport" id="productSliderViewport">
-          <div class="product-slider-track" id="productSliderTrack">
+        <!-- Owl Carousel — replaces custom slider viewport/track -->
+        <div class="product-owl-carousel owl-carousel owl-theme" id="productOwlCarousel">
 
             <!-- SLIDE 1: Loc Buffet Bundle Package -->
             <div class="product-slide-item" data-index="0">
@@ -1864,7 +1868,6 @@
 
           </div>
         </div>
-      </div>
     </section>
 
     <!-- ========================================================================
@@ -3529,6 +3532,9 @@
   </div>
 
   <!-- Scripts: Main App Logic -->
+  <!-- jQuery + Owl Carousel (reviews carousel, amenities carousel, shop carousel) -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/owl.carousel@2.3.4/dist/owl.carousel.min.js" defer></script>
   <script src="main.js" defer></script>
 </body>
 

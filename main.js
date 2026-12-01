@@ -2564,14 +2564,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 2. General booking buttons (Header, Mobile Drawer, Floating Pill, Hero CTA) -> Open StyleSeat Live Calendar
-  document.querySelectorAll('.open-booking-modal, .btn-hero-main, .lightbox-book-btn').forEach(btn => {
+  // 2. General booking buttons (Header, Mobile Drawer, Floating Pill, Hero CTA, Carousel Clones) -> Open StyleSeat Live Calendar
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.open-booking-modal, .btn-hero-main, .lightbox-book-btn');
+    if (!btn) return;
     if (btn.classList.contains('btn-book-service') || btn.hasAttribute('data-service-key')) return;
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      closeLightbox();
-      window.open('https://www.styleseat.com/m/v/stylist101', '_blank', 'noopener');
-    });
+    e.preventDefault();
+    closeLightbox();
+    window.open('https://www.styleseat.com/m/v/stylist101', '_blank', 'noopener');
   });
 
   if (bookingCloseBtn) {
@@ -2736,7 +2736,7 @@ document.addEventListener('DOMContentLoaded', () => {
         obs.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
+  }, { threshold: 0.01, rootMargin: '0px 0px -24px 0px' });
 
   revealElements.forEach(el => {
     el.classList.add('reveal-on-scroll');
@@ -2757,251 +2757,107 @@ document.addEventListener('DOMContentLoaded', () => {
     el.style.transform = 'none';
   });
 
-  // 11. Featured Products Slider Controller (Smooth, Fast Luxury Carousel)
+  // 11. Featured Products Slider Controller (Powered by Owl Carousel)
   function initFeaturedProductsSlider() {
-    const sliderTrack = document.getElementById('productSliderTrack');
-    const slides = document.querySelectorAll('.product-slide-item');
-    const prevBtn = document.getElementById('productPrevBtn');
-    const nextBtn = document.getElementById('productNextBtn');
-    const counterDisplay = document.getElementById('currentSlideDisplay');
-    const totalDisplay = document.getElementById('totalSlideDisplay');
-    const carouselDots = document.querySelectorAll('#productCarouselDots .carousel-dot');
-    const pillTabs = document.querySelectorAll('#productQuickSelectorBar .product-pill-tab');
-    const viewport = document.getElementById('productSliderViewport');
-    const shopSection = document.getElementById('shop');
+    var $carousel = window.jQuery ? window.jQuery('#productOwlCarousel') : null;
+    var counterDisplay = document.getElementById('currentSlideDisplay');
+    var totalDisplay = document.getElementById('totalSlideDisplay');
+    var carouselDots = document.querySelectorAll('#productCarouselDots .carousel-dot');
+    var prevBtn = document.getElementById('productPrevBtn');
+    var nextBtn = document.getElementById('productNextBtn');
+    var shopSection = document.getElementById('shop');
 
-    if (!sliderTrack || !slides.length) return;
-
-    const totalSlides = slides.length;
-    let currentIndex = 0;
-    let autoplayTimer = null;
-    const AUTOPLAY_INTERVAL = 6000;
-
+    var slideItems = document.querySelectorAll('#productOwlCarousel .product-slide-item');
+    var totalSlides = slideItems.length || 10;
     if (totalDisplay) {
       totalDisplay.textContent = String(totalSlides).padStart(2, '0');
     }
 
-    function goToSlide(targetIndex) {
-      currentIndex = (targetIndex + totalSlides) % totalSlides;
+    if (!$carousel || !$carousel.length || typeof $carousel.owlCarousel !== 'function') {
+      return;
+    }
 
-      // Translate track smoothly with GPU acceleration
-      sliderTrack.style.transform = `translate3d(-${currentIndex * 100}%, 0, 0)`;
-
-      // Update counter
-      if (counterDisplay) {
-        counterDisplay.textContent = String(currentIndex + 1).padStart(2, '0');
+    $carousel.owlCarousel({
+      items: 1,
+      loop: true,
+      margin: 0,
+      autoplay: true,
+      autoplayTimeout: 6000,
+      autoplayHoverPause: true,
+      smartSpeed: 650,
+      nav: false,
+      dots: false,
+      touchDrag: true,
+      mouseDrag: true,
+      pullDrag: true,
+      responsive: {
+        0: { items: 1 },
+        768: { items: 1 },
+        1024: { items: 1 }
       }
+    });
 
-      // Update normal carousel pagination dots
-      carouselDots.forEach((dot, idx) => {
-        const isActive = idx === currentIndex;
+    function updateActiveState(realIndex) {
+      if (counterDisplay) {
+        counterDisplay.textContent = String(realIndex + 1).padStart(2, '0');
+      }
+      carouselDots.forEach(function (dot, idx) {
+        var isActive = idx === realIndex;
         dot.classList.toggle('active', isActive);
         dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
       });
-
-      // Update Quick Selector pill tabs
-      const selectorBar = document.getElementById('productQuickSelectorBar');
-      pillTabs.forEach((tab, idx) => {
-        const isActive = idx === currentIndex;
-        tab.classList.toggle('active', isActive);
-        if (isActive && selectorBar) {
-          const barRect = selectorBar.getBoundingClientRect();
-          const tabRect = tab.getBoundingClientRect();
-          const targetLeft = selectorBar.scrollLeft + (tabRect.left - barRect.left) - (barRect.width / 2) + (tabRect.width / 2);
-          selectorBar.scrollTo({ left: targetLeft, behavior: 'smooth' });
-        }
-      });
     }
 
-    function startAutoplay() {
-      stopAutoplay();
-      autoplayTimer = setInterval(() => {
-        goToSlide(currentIndex + 1);
-      }, AUTOPLAY_INTERVAL);
-    }
+    // Sync on slide transition
+    $carousel.on('changed.owl.carousel', function (event) {
+      if (!event.item || event.item.count === 0) return;
+      var count = event.item.count;
+      var cloneOffset = (event.relatedTarget && event.relatedTarget._clones) ? event.relatedTarget._clones.length / 2 : 0;
+      var realIndex = (event.item.index - cloneOffset) % count;
+      if (realIndex < 0) realIndex += count;
+      updateActiveState(realIndex);
+    });
 
-    function stopAutoplay() {
-      if (autoplayTimer) {
-        clearInterval(autoplayTimer);
-        autoplayTimer = null;
-      }
-    }
-
-    // Prev / Next button bindings
+    // Custom navigation arrows
     if (prevBtn) {
-      prevBtn.addEventListener('click', (e) => {
+      prevBtn.addEventListener('click', function (e) {
         e.preventDefault();
-        goToSlide(currentIndex - 1);
-        startAutoplay();
+        $carousel.trigger('prev.owl.carousel');
       });
     }
-
     if (nextBtn) {
-      nextBtn.addEventListener('click', (e) => {
+      nextBtn.addEventListener('click', function (e) {
         e.preventDefault();
-        goToSlide(currentIndex + 1);
-        startAutoplay();
+        $carousel.trigger('next.owl.carousel');
       });
     }
 
-    // Carousel dots click bindings
-    carouselDots.forEach((dot, idx) => {
-      dot.addEventListener('click', () => {
-        goToSlide(idx);
-        startAutoplay();
+    // Custom pagination dots
+    carouselDots.forEach(function (dot, idx) {
+      dot.addEventListener('click', function (e) {
+        e.preventDefault();
+        $carousel.trigger('to.owl.carousel', [idx, 500]);
       });
     });
 
-    // Pill tab click bindings
-    pillTabs.forEach((tab, idx) => {
-      tab.addEventListener('click', () => {
-        goToSlide(idx);
-        startAutoplay();
-      });
-    });
-
-    // Pause autoplay on mouse hover over viewport or pill bar
-    if (viewport) {
-      viewport.addEventListener('mouseenter', stopAutoplay);
-      viewport.addEventListener('mouseleave', startAutoplay);
-    }
-
-    // Touch and swipe gesture support for mobile & tablet (smooth & responsive)
-    if (viewport) {
-      let touchStartX = 0;
-      let touchStartY = 0;
-      let touchCurrentX = 0;
-      let touchCurrentY = 0;
-      let touchStartTime = 0;
-      let isTrackingTouch = false;
-      let isHorizontalSwipe = false;
-
-      viewport.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length > 1) return;
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        touchCurrentX = touchStartX;
-        touchCurrentY = touchStartY;
-        touchStartTime = performance.now();
-        isTrackingTouch = true;
-        isHorizontalSwipe = false;
-        stopAutoplay();
-      }, { passive: true });
-
-      viewport.addEventListener('touchmove', (e) => {
-        if (!isTrackingTouch || !e.touches || !e.touches.length) return;
-        touchCurrentX = e.touches[0].clientX;
-        touchCurrentY = e.touches[0].clientY;
-        const diffX = touchCurrentX - touchStartX;
-        const diffY = touchCurrentY - touchStartY;
-
-        // If movement exceeds small threshold, check whether horizontal or vertical
-        if (!isHorizontalSwipe && (Math.abs(diffX) > 8 || Math.abs(diffY) > 8)) {
-          if (Math.abs(diffX) > Math.abs(diffY)) {
-            isHorizontalSwipe = true;
-          } else {
-            // User is scrolling the page vertically; do not intercept
-            isTrackingTouch = false;
-          }
-        }
-      }, { passive: true });
-
-      const finishTouchSwipe = (e) => {
-        if (!isTrackingTouch && !isHorizontalSwipe) {
-          startAutoplay();
-          return;
-        }
-
-        const endX = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientX : touchCurrentX;
-        const endY = (e.changedTouches && e.changedTouches.length) ? e.changedTouches[0].clientY : touchCurrentY;
-        const diffX = endX - touchStartX;
-        const diffY = endY - touchStartY;
-        const duration = performance.now() - touchStartTime;
-
-        isTrackingTouch = false;
-        isHorizontalSwipe = false;
-        startAutoplay();
-
-        const isHorizontal = Math.abs(diffX) > Math.abs(diffY) * 0.5;
-        const hasDistance = Math.abs(diffX) >= 24;
-        const isQuickFlick = duration < 350 && Math.abs(diffX) >= 16;
-
-        if (isHorizontal && (hasDistance || isQuickFlick)) {
-          if (diffX < 0) {
-            goToSlide(currentIndex + 1);
-          } else {
-            goToSlide(currentIndex - 1);
-          }
-        }
-      };
-
-      viewport.addEventListener('touchend', finishTouchSwipe, { passive: true });
-      viewport.addEventListener('touchcancel', finishTouchSwipe, { passive: true });
-
-      // Pointer / mouse drag support for hybrid and desktop screens
-      let isPointerDragging = false;
-      let pointerStartX = 0;
-      let pointerStartTime = 0;
-
-      viewport.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'touch') return; // Handled by touch listeners
-        if (e.button !== 0) return;
-        isPointerDragging = true;
-        pointerStartX = e.clientX;
-        pointerStartTime = performance.now();
-        stopAutoplay();
-      });
-
-      window.addEventListener('pointerup', (e) => {
-        if (!isPointerDragging) return;
-        isPointerDragging = false;
-        startAutoplay();
-        const diffX = e.clientX - pointerStartX;
-        const duration = performance.now() - pointerStartTime;
-        if (Math.abs(diffX) >= 30 || (duration < 300 && Math.abs(diffX) >= 15)) {
-          if (diffX < 0) {
-            goToSlide(currentIndex + 1);
-          } else {
-            goToSlide(currentIndex - 1);
-          }
-        }
-      });
-    }
-
-    // Keyboard navigation when user is focused within the section
-    if (shopSection) {
-      shopSection.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowLeft') {
-          goToSlide(currentIndex - 1);
-          startAutoplay();
-        } else if (e.key === 'ArrowRight') {
-          goToSlide(currentIndex + 1);
-          startAutoplay();
-        }
-      });
-    }
-
-    // Only run autoplay when shop section is visible on screen
+    // Pause autoplay when shop section is offscreen
     if ('IntersectionObserver' in window && shopSection) {
-      const shopObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
+      var shopObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
           if (entry.isIntersecting) {
-            startAutoplay();
+            $carousel.trigger('play.owl.autoplay', [6000]);
           } else {
-            stopAutoplay();
+            $carousel.trigger('stop.owl.autoplay');
           }
         });
       }, { threshold: 0.15 });
       shopObserver.observe(shopSection);
-    } else {
-      startAutoplay();
     }
 
-    // Initialize first slide
-    goToSlide(0);
+    updateActiveState(0);
   }
 
-  // 10. Shopping Cart Notice & Toast Handling
+    // 10. Shopping Cart Notice & Toast Handling
   // 10. Luxury E-Commerce Cart Drawer & Real-Time Inventory System
   function initCartNotice() {
     const STORAGE_KEY_CART = 'odh_cart_v1';
@@ -3423,18 +3279,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const shippingAddress = typeof order.shipping_address === 'string'
         ? order.shipping_address
         : (order.shippingAddress || 'On file with suite concierge');
-        : (order.shippingAddress || 'Shipping details on file with Stripe');
 
       document.getElementById('confirmCustomerName').textContent = customerName;
       document.getElementById('confirmOrderId').textContent = orderId;
 
       const itemsHtml = (order.items || []).map(i => {
-        const qty = i.qty || i.quantity || 1;
         const qty = Number(i.qty || i.quantity || 1);
         const price = parseFloat(i.price || 0);
         return `
           <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-            <span>${qty}x ${i.title} ${i.variant ? '(' + i.variant + ')' : ''}</span>
             <span>${qty}x ${escapeConfirmHtml(i.title || 'Crown Formula')} ${i.variant ? '(' + escapeConfirmHtml(i.variant) + ')' : ''}</span>
             <span style="font-weight:700;">$${(price * qty).toFixed(2)}</span>
           </div>
