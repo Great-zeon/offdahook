@@ -5499,13 +5499,30 @@ section {
     background: rgba(255, 255, 255, 0.96) !important;
   }
 
-  /* Hide cluttered desktop highlight badges & heavy GPU blur orbs on mobile */
+  /* Hide cluttered desktop highlight badges, hero trust strip & heavy GPU blur orbs on mobile */
   .about-highlight-badges-desktop,
+  .hero-trust-strip,
   .shop-glow-orb-1,
   .shop-glow-orb-2,
   .hero-glow,
   .ambient-glow {
     display: none !important;
+  }
+
+  /* Side-by-side compact action buttons on mobile */
+  .about-actions-group {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  .about-actions-group .btn-hero-main,
+  .about-actions-group .btn-hero-video {
+    flex: 1 1 calc(50% - 5px);
+    justify-content: center;
+    padding: 11px 12px !important;
+    font-size: 13px !important;
+    white-space: nowrap;
   }
 
   .brand-logo {
