@@ -146,36 +146,27 @@
 <body>
 
   <!-- ========================================================================
-       LUXURY BRAND PRELOADER
+       LUXURY BRAND PRELOADER (Logo Only, Instant Unveil)
        ======================================================================== -->
   <div id="sitePreloader" class="site-preloader" aria-hidden="true">
     <div class="preloader-backdrop"></div>
     <div class="preloader-content">
-
       <div class="preloader-logo-ring">
         <div class="preloader-halo-rotate"></div>
         <div class="preloader-emblem-wrap">
-          <img src="assets/offdahooklogo2.avif" alt="Off Da Hook Logo" class="preloader-logo-img" width="80" height="80">
+          <img src="assets/logo-emblem.jpg" alt="Off Da Hook Logo" class="preloader-logo-img" width="80" height="80"
+            loading="eager" decoding="sync">
         </div>
         <div class="preloader-pulse-glow"></div>
       </div>
-
-      <div class="preloader-text-group">
-        <div class="preloader-brand-title">
-          <span>OFF DA HOOK</span>
-          <span class="preloader-sparkle"></span>
-        </div>
-        <div class="preloader-brand-sub">SALON SUITES • ROSEDALE, NY</div>
-
-        <div class="preloader-bar-track">
-          <div class="preloader-bar-fill"></div>
-        </div>
-
-        <div class="preloader-status-text">Curating your suite experience...</div>
-      </div>
-
     </div>
   </div>
+  <script>
+    setTimeout(function () {
+      var p = document.getElementById('sitePreloader');
+      if (p) { p.classList.add('preloader-hidden'); p.style.display = 'none'; }
+    }, 900);
+  </script>
 
   <!-- ========================================================================
        FLOATING PILL NAVIGATION (UG Create Inspired)

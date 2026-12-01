@@ -11,7 +11,7 @@ if ('serviceWorker' in navigator) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 0. Brand Preloader - Ultra-fast, zero-jank dismissal
+  // 0. Brand Preloader - Instant DOMContentLoaded dismissal (zero blocking)
   const preloader = document.getElementById('sitePreloader');
   if (preloader) {
     const dismissPreloader = () => {
@@ -21,12 +21,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 250);
     };
 
-    if (document.readyState === 'complete') {
-      dismissPreloader();
-    } else {
-      window.addEventListener('load', dismissPreloader, { once: true });
-      setTimeout(dismissPreloader, 600); // Fast safety fallback
-    }
+    requestAnimationFrame(() => {
+      setTimeout(dismissPreloader, 180);
+    });
   }
 
   // 1. Floating Pill Navigation Scroll Effect
