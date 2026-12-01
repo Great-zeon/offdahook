@@ -8925,35 +8925,7 @@ section {
   box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.15) !important;
 }
 
-/* Fast Native CSS Carousel for Reviews & Amenities (No jQuery / No OwlCarousel) */
-.reviews-owl-carousel {
-  display: flex !important;
-  gap: 24px;
-  overflow-x: auto !important;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 16px;
-  scrollbar-width: thin;
-}
 
-.reviews-owl-carousel .review-card {
-  flex: 0 0 calc(33.333% - 16px);
-  min-width: 290px;
-  scroll-snap-align: start;
-}
-
-@media (max-width: 1024px) {
-  .reviews-owl-carousel .review-card {
-    flex: 0 0 calc(50% - 12px);
-  }
-}
-
-@media (max-width: 768px) {
-  .reviews-owl-carousel .review-card {
-    flex: 0 0 100%;
-    min-width: 100%;
-  }
-}
 
 
 
