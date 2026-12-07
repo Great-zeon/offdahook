@@ -119,7 +119,7 @@ module.exports = async (req, res) => {
     if (supabase) {
       const { data: existingOrder } = await supabase
         .from('orders')
-        .select('id, fulfillment_status, created_at, items')
+        .select('id, fulfillment_status, created_at, items, shipping_amount')
         .eq('stripe_session_id', sessionId)
         .maybeSingle();
 
@@ -145,6 +145,7 @@ module.exports = async (req, res) => {
               customer_phone: phone,
               shipping_address: shipping,
               subtotal: subtotalAmount,
+              shipping_amount: validatedSession.shippingAmountCents / 100,
               total_amount: totalAmount,
               payment_method: 'Stripe',
               event_type: 'reconciliation.verify_session'
@@ -158,7 +159,8 @@ module.exports = async (req, res) => {
             orderRecord = {
               id: resolvedId,
               fulfillment_status: 'Pending',
-              items: items
+              items: items,
+              shipping_amount: validatedSession.shippingAmountCents / 100
             };
             await enrichOrderNotifications(supabase, {
               orderId: resolvedId,
@@ -174,7 +176,7 @@ module.exports = async (req, res) => {
           } else if (rpcData?.duplicate) {
             const { data: dupOrder } = await supabase
               .from('orders')
-              .select('id, fulfillment_status, created_at, items')
+              .select('id, fulfillment_status, created_at, items, shipping_amount')
               .eq('stripe_session_id', sessionId)
               .maybeSingle();
             if (dupOrder) {
@@ -185,7 +187,8 @@ module.exports = async (req, res) => {
             orderRecord = {
               id: resolvedId,
               fulfillment_status: 'Backordered_Action_Required',
-              items: items
+              items: items,
+              shipping_amount: validatedSession.shippingAmountCents / 100
             };
             await enrichOrderNotifications(supabase, {
               orderId: resolvedId,
@@ -223,6 +226,7 @@ module.exports = async (req, res) => {
           customerName: customerName,
           maskedEmail: maskEmail(customerEmail),
           totalAmount: totalAmount,
+          shippingAmount: Number(orderRecord.shipping_amount ?? (validatedSession.shippingAmountCents / 100)),
           itemCount: displayItems.length,
           items: displayItems,
           fulfillmentStatus: orderRecord.fulfillment_status || 'Pending'

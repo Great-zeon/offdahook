@@ -16,24 +16,47 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css">
-
   <style>
     :root {
-      --admin-bg: #0B0A0F;
-      --admin-card-bg: #13111A;
-      --admin-border: rgba(255, 255, 255, 0.08);
-      --admin-pink: #D81B60;
-      --admin-pink-light: #FFA5D2;
-      --admin-emerald: #10B981;
-      --admin-amber: #F59E0B;
-      --admin-rose: #EF4444;
+      --bg-soft: #F9F8FB;
+      --bg-card: #FFFFFF;
+      --text-primary: #0F0E13;
+      --text-secondary: #585563;
+      --text-muted: #777382;
+      --pink-primary: #D81B60;
+      --pink-deep: #AD1457;
+      --pink-soft: rgba(216, 27, 96, 0.07);
+      --purple-primary: #7B1FA2;
+      --purple-soft: rgba(123, 31, 162, 0.07);
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --admin-bg: var(--bg-soft);
+      --admin-card-bg: var(--bg-card);
+      --admin-border: #E9E4ED;
+      --admin-pink: var(--pink-primary);
+      --admin-pink-light: var(--pink-deep);
+      --admin-text: var(--text-primary);
+      --admin-muted: var(--text-secondary);
+      --admin-quiet: var(--text-muted);
+      --admin-emerald: #167A58;
+      --admin-amber: #8A5B10;
+      --admin-rose: #B4233C;
     }
 
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { min-height: 100%; background: var(--admin-bg); overflow-x: hidden; }
+    button, input, textarea, select { font: inherit; border: 0; outline: 0; background: none; }
+    button { cursor: pointer; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
     body.admin-body {
+      margin: 0;
       background: var(--admin-bg);
-      color: #FFFFFF;
+      color: var(--admin-text);
       font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+      font-size: 15px;
+      line-height: 1.55;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -41,7 +64,7 @@
 
     /* Top Navigation Bar */
     .admin-navbar {
-      background: #110F17;
+      background: rgba(255, 255, 255, 0.96);
       border-bottom: 1px solid var(--admin-border);
       padding: 14px 24px;
       display: flex;
@@ -63,7 +86,7 @@
       align-items: center;
       gap: 12px;
       text-decoration: none;
-      color: #FFFFFF;
+      color: var(--admin-text);
     }
 
     .admin-nav-logo img {
@@ -73,8 +96,8 @@
     }
 
     .admin-portal-tag {
-      background: rgba(216, 27, 96, 0.15);
-      border: 1px solid rgba(216, 27, 96, 0.35);
+      background: var(--pink-soft);
+      border: 1px solid rgba(216, 27, 96, 0.18);
       color: var(--admin-pink-light);
       font-size: 11px;
       font-weight: 700;
@@ -91,9 +114,9 @@
     }
 
     .admin-btn-secondary {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #E2DFED;
+      background: #FFFFFF;
+      border: 1px solid var(--admin-border);
+      color: #514858;
       font-size: 12.5px;
       font-weight: 600;
       padding: 7px 14px;
@@ -103,12 +126,12 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
     }
 
     .admin-btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: #FFFFFF;
+      background: #F4F0F6;
+      color: var(--admin-text);
     }
 
     .admin-btn-primary {
@@ -123,38 +146,71 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.2s ease;
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
     }
 
     .admin-btn-primary:hover {
-      background: #C2185B;
+      background: var(--pink-deep);
       transform: translateY(-1px);
     }
 
     /* Main Container */
     .admin-container {
-      max-width: 1320px;
+      max-width: 1380px;
       width: 100%;
       margin: 0 auto;
-      padding: 32px 24px 60px;
+      padding: 30px 32px 56px;
       flex: 1;
     }
 
     /* Metric Cards Grid */
+    .admin-page-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin: 2px 0 24px;
+    }
+
+    .admin-page-heading h1 {
+      margin: 0;
+      font: 400 clamp(32px, 4vw, 46px)/1 var(--font-serif);
+      letter-spacing: -0.02em;
+      color: var(--admin-text);
+    }
+
+    .admin-page-kicker {
+      margin: 0 0 8px;
+      color: var(--admin-pink-light);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .admin-page-caption {
+      margin: 9px 0 0;
+      color: #776F7F;
+      font-size: 13px;
+    }
+
     .admin-metrics-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
-      margin-bottom: 32px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
     }
 
     .admin-metric-card {
       background: var(--admin-card-bg);
       border: 1px solid var(--admin-border);
-      border-radius: 8px;
-      padding: 20px 22px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 5px 18px rgba(32, 20, 39, 0.045);
+      transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
     }
+
+    .admin-metric-card:hover { border-color: rgba(216, 27, 96, 0.22); transform: translateY(-1px); }
 
     .admin-metric-header {
       display: flex;
@@ -164,9 +220,9 @@
     }
 
     .admin-metric-label {
-      font-size: 12.5px;
+      font-size: 11px;
       font-weight: 600;
-      color: #A39EB2;
+      color: #6F6878;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -175,7 +231,7 @@
       width: 32px;
       height: 32px;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--pink-soft);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -183,22 +239,60 @@
     }
 
     .admin-metric-val {
-      font-size: 28px;
+      font-size: clamp(25px, 2.2vw, 31px);
       font-weight: 800;
-      color: #FFFFFF;
+      color: var(--admin-text);
       line-height: 1.1;
     }
 
     .admin-metric-sub {
       font-size: 12px;
-      color: #8E8A9F;
+      color: #6F6878;
       margin-top: 6px;
     }
+
+    /* Compact charts, built with HTML and CSS to avoid another runtime library. */
+    .admin-insights-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .admin-chart-card {
+      min-width: 0;
+      background: #FFFFFF;
+      border: 1px solid var(--admin-border);
+      border-radius: 12px;
+      padding: 18px 20px 16px;
+    }
+
+    .admin-chart-head { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 16px; }
+    .admin-chart-title { margin: 0; color: var(--admin-text); font-size: 14px; font-weight: 700; }
+    .admin-chart-caption { margin: 4px 0 0; color: var(--admin-muted); font-size: 11.5px; }
+    .admin-chart-period { color: var(--pink-deep); font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .admin-sales-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: 10px; min-height: 118px; }
+    .admin-sales-day { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: end; gap: 8px; height: 118px; }
+    .admin-sales-bar-track { display: flex; align-items: end; width: min(100%, 34px); height: 92px; overflow: hidden; border-radius: 6px 6px 3px 3px; background: #F2EEF4; }
+    .admin-sales-bar { width: 100%; min-height: 3px; height: var(--bar-height, 3%); border-radius: 6px 6px 3px 3px; background: linear-gradient(180deg, #D77AAF, #D81B60); transform-origin: bottom; animation: admin-bar-rise 320ms cubic-bezier(.2,.7,.2,1) both; }
+    .admin-sales-day-label { color: #6F6878; font-size: 10px; }
+    .admin-inventory-summary { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 0 12px; }
+    .admin-inventory-total { color: var(--admin-text); font-size: 28px; font-weight: 700; line-height: 1; }
+    .admin-inventory-unit { color: var(--admin-muted); font-size: 11px; }
+    .admin-stock-bar { display: flex; width: 100%; height: 8px; overflow: hidden; border-radius: 99px; background: #EEE9F1; }
+    .admin-stock-segment { height: 100%; border-radius: 99px; }
+    .admin-stock-segment.healthy { background: #268264; }
+    .admin-stock-segment.low { background: #B6812D; }
+    .admin-stock-segment.empty { background: #C3485B; }
+    .admin-stock-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 12px; margin-top: 16px; }
+    .admin-stock-legend-item { display: flex; align-items: center; gap: 7px; color: #5F5867; font-size: 11px; }
+    .admin-stock-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; }
+    @keyframes admin-bar-rise { from { transform: scaleY(.18); opacity: .65; } to { transform: scaleY(1); opacity: 1; } }
 
     /* Tabs Bar */
     .admin-tabs-bar {
       display: flex;
-      gap: 8px;
+      gap: 4px;
       border-bottom: 1px solid var(--admin-border);
       margin-bottom: 24px;
     }
@@ -207,10 +301,10 @@
       background: transparent;
       border: none;
       border-bottom: 2px solid transparent;
-      color: #9C97AA;
+      color: #6F6878;
       font-size: 14px;
       font-weight: 700;
-      padding: 12px 18px;
+      padding: 12px 16px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -219,11 +313,11 @@
     }
 
     .admin-tab-btn:hover {
-      color: #FFFFFF;
+      color: var(--admin-text);
     }
 
     .admin-tab-btn.active {
-      color: #FFFFFF;
+      color: var(--pink-deep);
       border-bottom-color: var(--admin-pink);
     }
 
@@ -241,7 +335,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: var(--admin-card-bg);
+      background: #FFFFFF;
       border: 1px solid var(--admin-border);
       border-radius: 6px;
       padding: 8px 14px;
@@ -252,7 +346,7 @@
     .admin-search-box input {
       background: transparent;
       border: none;
-      color: #FFFFFF;
+      color: var(--admin-text);
       font-size: 13.5px;
       width: 100%;
       outline: none;
@@ -266,9 +360,9 @@
     .admin-table-card {
       background: var(--admin-card-bg);
       border: 1px solid var(--admin-border);
-      border-radius: 8px;
+      border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 8px 28px rgba(32, 20, 39, 0.06);
     }
 
     .admin-table-wrap {
@@ -284,8 +378,8 @@
     }
 
     table.admin-table th {
-      background: #100E17;
-      color: #9C97AA;
+      background: #F5F2F7;
+      color: #625969;
       font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
@@ -297,13 +391,13 @@
 
     table.admin-table td {
       padding: 14px 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      color: #FFFFFF;
+      border-bottom: 1px solid #F0ECF2;
+      color: var(--admin-text);
       vertical-align: middle;
     }
 
     table.admin-table tr:hover td {
-      background: rgba(255, 255, 255, 0.02);
+      background: #FCF9FC;
     }
 
     .admin-prod-cell {
@@ -316,22 +410,22 @@
     .admin-prod-thumb {
       width: 48px;
       height: 48px;
-      border-radius: 6px;
+      border-radius: 8px;
       object-fit: cover;
-      background: #1A1725;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #F4F0F6;
+      border: 1px solid #E9E4ED;
       flex-shrink: 0;
     }
 
     .admin-prod-title {
       font-weight: 700;
-      color: #FFFFFF;
+      color: var(--admin-text);
       line-height: 1.3;
     }
 
     .admin-prod-category {
       font-size: 11px;
-      color: #8E8A9F;
+      color: var(--admin-muted);
       text-transform: uppercase;
       margin-top: 2px;
     }
@@ -345,9 +439,9 @@
 
     .admin-stock-input {
       width: 58px;
-      background: #191624;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #FFFFFF;
+      background: #FFFFFF;
+      border: 1px solid #DED7E3;
+      color: var(--admin-text);
       font-size: 13.5px;
       font-weight: 700;
       text-align: center;
@@ -358,9 +452,9 @@
     .admin-stock-stepper {
       width: 24px;
       height: 24px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #FFFFFF;
+      background: #F5F2F7;
+      border: 1px solid #DED7E3;
+      color: #514858;
       border-radius: 4px;
       cursor: pointer;
       display: flex;
@@ -371,8 +465,9 @@
     }
 
     .admin-stock-stepper:hover {
-      background: var(--admin-pink);
+      background: var(--pink-soft);
       border-color: var(--admin-pink);
+      color: var(--pink-deep);
     }
 
     /* Status Badges */
@@ -388,33 +483,33 @@
     }
 
     .status-badge.in-stock {
-      background: rgba(16, 185, 129, 0.12);
-      color: #34D399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      background: #EAF5EF;
+      color: #176C4B;
+      border: 1px solid #C9E5D4;
     }
 
     .status-badge.low-stock {
-      background: rgba(245, 158, 11, 0.12);
-      color: #FBBF24;
-      border: 1px solid rgba(245, 158, 11, 0.3);
+      background: #FCF3E2;
+      color: #80530D;
+      border: 1px solid #EBD7AD;
     }
 
     .status-badge.sold-out {
-      background: rgba(239, 68, 68, 0.15);
-      color: #F87171;
-      border: 1px solid rgba(239, 68, 68, 0.3);
+      background: #FBECEF;
+      color: #A4253B;
+      border: 1px solid #EBC5CD;
     }
 
     .status-badge.shipped {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34D399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      background: #EAF5EF;
+      color: #176C4B;
+      border: 1px solid #C9E5D4;
     }
 
     .status-badge.pending {
-      background: rgba(245, 158, 11, 0.15);
-      color: #FBBF24;
-      border: 1px solid rgba(245, 158, 11, 0.3);
+      background: #FCF3E2;
+      color: #80530D;
+      border: 1px solid #EBD7AD;
     }
 
     /* Login Overlay Card */
@@ -429,12 +524,12 @@
     .admin-login-card {
       background: var(--admin-card-bg);
       border: 1px solid var(--admin-border);
-      border-radius: 8px;
+      border-radius: 12px;
       padding: 40px 36px;
       width: 100%;
       max-width: 400px;
       text-align: center;
-      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 18px 48px rgba(32, 20, 39, 0.1);
     }
 
     .admin-login-card h2 {
@@ -445,7 +540,7 @@
 
     .admin-login-card p {
       font-size: 13.5px;
-      color: #9C97AA;
+      color: var(--admin-muted);
       margin-bottom: 24px;
     }
 
@@ -458,7 +553,7 @@
       display: block;
       font-size: 12px;
       font-weight: 700;
-      color: #C2BFD0;
+      color: #504858;
       margin-bottom: 6px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -466,10 +561,10 @@
 
     .admin-input-control {
       width: 100%;
-      background: #191624;
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: #FFFFFF;
+      border: 1px solid #DED7E3;
       border-radius: 6px;
-      color: #FFFFFF;
+      color: var(--admin-text);
       font-size: 14px;
       padding: 10px 14px;
       outline: none;
@@ -485,8 +580,8 @@
     .admin-modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(6px);
+      background: rgba(33, 25, 39, 0.38);
+      backdrop-filter: blur(3px);
       z-index: 1000;
       display: flex;
       align-items: center;
@@ -503,22 +598,22 @@
     }
 
     .admin-modal-card {
-      background: #14121B;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 8px;
+      background: #FFFFFF;
+      border: 1px solid var(--admin-border);
+      border-radius: 12px;
       width: 100%;
       max-width: 540px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 28px;
       position: relative;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 20px 60px rgba(32, 20, 39, 0.18);
     }
 
     .admin-modal-title {
       font-size: 18px;
       font-weight: 800;
-      color: #FFFFFF;
+      color: var(--admin-text);
       margin-bottom: 18px;
       display: flex;
       justify-content: space-between;
@@ -528,13 +623,13 @@
     .admin-modal-close {
       background: transparent;
       border: none;
-      color: #8E8A9F;
+      color: #6F6878;
       font-size: 18px;
       cursor: pointer;
     }
 
     .admin-modal-close:hover {
-      color: #FFFFFF;
+      color: var(--admin-text);
     }
 
     /* Notification Banner */
@@ -542,12 +637,12 @@
       position: fixed;
       bottom: 24px;
       right: 24px;
-      background: #1D182A;
+      background: #FFFFFF;
       border: 1px solid var(--admin-pink);
-      color: #FFFFFF;
+      color: var(--admin-text);
       padding: 12px 20px;
       border-radius: 6px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 8px 28px rgba(32, 20, 39, 0.12);
       font-size: 13.5px;
       font-weight: 600;
       z-index: 2000;
@@ -559,6 +654,51 @@
     .admin-toast.show {
       transform: translateY(0);
       opacity: 1;
+    }
+
+    .admin-body :focus-visible { outline: 2px solid var(--admin-pink); outline-offset: 3px; }
+    .admin-btn-secondary, .admin-btn-primary, .admin-tab-btn, .admin-stock-stepper, .admin-modal-close { min-height: 40px; }
+    .admin-table-wrap { scrollbar-color: #C8B9CD #F3EFF5; }
+    table.admin-table tbody tr:last-child td { border-bottom: 0; }
+    .admin-input-control { min-height: 42px; }
+
+    @media (max-width: 900px) {
+      .admin-container { padding: 26px 20px 44px; }
+      .admin-metrics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .admin-insights-grid { grid-template-columns: minmax(0, 1.35fr) minmax(230px, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .admin-navbar { padding: 11px 15px; }
+      .admin-nav-left { gap: 9px; }
+      .admin-nav-logo { gap: 9px; }
+      .admin-nav-logo img { width: 32px; height: 32px; }
+      .admin-nav-right { gap: 7px; }
+      .admin-btn-secondary { padding: 7px 9px; font-size: 11px; }
+      .admin-container { padding: 24px 15px 38px; }
+      .admin-page-heading { margin-bottom: 18px; }
+      .admin-page-caption { max-width: 28ch; }
+      .admin-metrics-row { gap: 9px; margin-bottom: 12px; }
+      .admin-metric-card { padding: 14px 13px; border-radius: 10px; }
+      .admin-metric-icon { width: 28px; height: 28px; }
+      .admin-metric-sub { font-size: 10.5px; }
+      .admin-insights-grid { grid-template-columns: 1fr; gap: 10px; margin-bottom: 24px; }
+      .admin-chart-card { padding: 15px; }
+      .admin-chart-period { font-size: 10px; }
+      .admin-sales-chart { gap: 6px; }
+      .admin-tabs-bar { gap: 0; overflow-x: auto; margin-right: -15px; padding-right: 15px; scrollbar-width: none; }
+      .admin-tabs-bar::-webkit-scrollbar { display: none; }
+      .admin-tab-btn { flex: 0 0 auto; padding: 11px 12px; font-size: 11.5px; }
+      .admin-action-bar { align-items: stretch; }
+      .admin-search-box { max-width: none; }
+      .admin-action-bar > .admin-btn-primary { justify-content: center; min-height: 42px; }
+      .admin-login-card { padding: 32px 24px; }
+      .admin-modal-overlay { padding: 12px; }
+      .admin-modal-card { padding: 22px 18px; max-height: 94vh; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
@@ -599,7 +739,7 @@
       <form id="adminLoginForm">
         <div class="admin-input-group">
           <label for="adminPinInput">Manager PIN</label>
-          <input type="password" id="adminPinInput" class="admin-input-control" placeholder="Enter PIN (Default: offdahook2026)" required autocomplete="current-password">
+          <input type="password" id="adminPinInput" class="admin-input-control" placeholder="Enter your store access PIN" required autocomplete="current-password">
         </div>
         <button type="submit" class="admin-btn-primary" style="width: 100%; justify-content: center; padding: 11px;">
           Unlock Store Dashboard
@@ -613,6 +753,14 @@
 
   <!-- Authenticated Main Dashboard -->
   <main class="admin-container" id="adminMainContent" style="display: none;">
+
+    <header class="admin-page-heading">
+      <div>
+        <p class="admin-page-kicker">Off Da Hook · Store</p>
+        <h1>Store overview</h1>
+        <p class="admin-page-caption">A clear view of inventory, recent sales, and customer orders.</p>
+      </div>
+    </header>
 
     <!-- Metrics Row -->
     <div class="admin-metrics-row">
@@ -660,6 +808,34 @@
         <div class="admin-metric-sub">Total orders placed on storefront</div>
       </div>
     </div>
+
+    <section class="admin-insights-grid" aria-label="Store performance">
+      <article class="admin-chart-card">
+        <div class="admin-chart-head">
+          <div>
+            <h2 class="admin-chart-title">Sales activity</h2>
+            <p class="admin-chart-caption">Paid orders over the last seven days</p>
+          </div>
+          <span class="admin-chart-period" id="salesChartTotal">$0.00</span>
+        </div>
+        <div class="admin-sales-chart" id="salesChart" role="img" aria-label="Sales over the last seven days"></div>
+      </article>
+
+      <article class="admin-chart-card">
+        <div class="admin-chart-head">
+          <div>
+            <h2 class="admin-chart-title">Stock health</h2>
+            <p class="admin-chart-caption">Current product availability</p>
+          </div>
+        </div>
+        <div class="admin-inventory-summary">
+          <strong class="admin-inventory-total" id="stockChartTotal">0</strong>
+          <span class="admin-inventory-unit">units on hand</span>
+        </div>
+        <div class="admin-stock-bar" id="stockChart" role="img" aria-label="Current stock health"></div>
+        <div class="admin-stock-legend" id="stockChartLegend"></div>
+      </article>
+    </section>
 
     <!-- Navigation Tabs -->
     <div class="admin-tabs-bar">
@@ -714,7 +890,7 @@
     <!-- TAB 2: ORDERS & RECEIPTS -->
     <section id="ordersTab" class="admin-tab-content" style="display: none;">
       <div class="admin-action-bar">
-        <div style="font-size: 13.5px; color: #A39EB2;">
+        <div style="font-size: 13.5px; color: var(--admin-muted);">
           Customer orders verified via Stripe (Card, Apple Pay, Google Pay). Automated receipts are dispatched upon verified payment.
         </div>
       </div>
@@ -747,30 +923,19 @@
 
         <div class="admin-metric-card">
           <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 8px;">Stripe Payment Gateway</h3>
-          <p style="font-size: 13px; color: #A39EB2; line-height: 1.6; margin-bottom: 16px;">
+          <p style="font-size: 13px; color: var(--admin-muted); line-height: 1.6; margin-bottom: 16px;">
             Your store is configured to accept Visa, Mastercard, Amex, Discover, Apple Pay, and Google Pay through Stripe Hosted Checkout. Order receipts are dispatched automatically to client inboxes upon payment.
           </p>
-          <div class="admin-input-group">
-            <label>Stripe Publishable Key (Client)</label>
-            <input type="text" id="settingStripePub" class="admin-input-control" placeholder="pk_live_... or pk_test_..." value="">
-          </div>
-          <div class="admin-input-group">
-            <label>Stripe Secret Key (Serverless / Vercel Environment)</label>
-            <input type="password" id="settingStripeSec" class="admin-input-control" placeholder="sk_live_... or sk_test_..." value="">
-          </div>
-          <button type="button" class="admin-btn-primary" id="saveApiKeysBtn">Save API Credentials</button>
+          <p style="font-size:13px; color:var(--admin-muted); line-height:1.6;">
+            Configure <code>STRIPE_SECRET_KEY</code>, <code>STRIPE_WEBHOOK_SECRET</code>, and the Supabase server credentials in your hosting provider's environment settings. This dashboard does not collect or store secrets.
+          </p>
         </div>
 
         <div class="admin-metric-card">
           <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 8px;">Manager Console Security</h3>
-          <p style="font-size: 13px; color: #A39EB2; margin-bottom: 16px;">
-            Update the PIN required to access this dashboard.
+          <p style="font-size: 13px; color: var(--admin-muted); margin-bottom: 16px;">
+            Set <code>ADMIN_PIN</code> in the hosting provider's environment settings, then redeploy. The dashboard cannot change the server PIN from this page.
           </p>
-          <div class="admin-input-group">
-            <label>Current or New PIN</label>
-            <input type="password" id="settingNewPin" class="admin-input-control" placeholder="Enter new PIN" value="offdahook2026">
-          </div>
-          <button type="button" class="admin-btn-secondary" id="savePinBtn">Update Access PIN</button>
         </div>
 
       </div>
@@ -820,6 +985,12 @@
           <textarea id="formDesc" class="admin-input-control" rows="3" placeholder="Key ingredients, benefits, directions..."></textarea>
         </div>
 
+        <div class="admin-input-group">
+          <label for="formVariants">Options (JSON, optional)</label>
+          <textarea id="formVariants" class="admin-input-control" rows="3" placeholder='[{"name":"Large (8 oz)","price":40}]'></textarea>
+          <small style="color:var(--admin-muted);">Each option needs a unique name and price. Checkout uses these saved prices.</small>
+        </div>
+
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
           <button type="button" class="admin-btn-secondary" id="cancelProductBtn">Cancel</button>
           <button type="submit" class="admin-btn-primary">Save Product</button>
@@ -836,7 +1007,7 @@
         <button type="button" class="admin-modal-close" id="closeReceiptModalBtn">&times;</button>
       </div>
 
-      <div id="receiptContent" style="font-size: 13.5px; color: #FFFFFF; line-height: 1.6;">
+      <div id="receiptContent" style="font-size: 13.5px; color: var(--admin-text); line-height: 1.6;">
         <!-- Dynamically populated receipt -->
       </div>
 
@@ -1032,7 +1203,8 @@
                 category: product.category,
                 volume: product.volume,
                 image: product.image,
-                description: product.description
+                description: product.description,
+                variants: Array.isArray(product.variants) ? product.variants : []
               };
 
           const res = await fetch('/api/products', {
@@ -1286,6 +1458,67 @@
         document.getElementById('metricLowStock').textContent = lowStock;
 
         document.getElementById('metricTotalOrders').textContent = orders.length;
+        renderDashboardCharts(products, orders, totalStock);
+      }
+
+      function renderDashboardCharts(products, orders, totalStock) {
+        const chart = document.getElementById('salesChart');
+        const totalEl = document.getElementById('salesChartTotal');
+        const now = new Date();
+        const dayKeys = [];
+        const dayValues = [];
+        const formatKey = date => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+        const formatMoney = amount => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(amount);
+
+        for (let offset = 6; offset >= 0; offset -= 1) {
+          const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+          dayKeys.push(formatKey(date));
+          dayValues.push({ date, amount: 0 });
+        }
+
+        orders.forEach(order => {
+          const created = new Date(order.created_at || order.date || '');
+          if (Number.isNaN(created.getTime())) return;
+          const index = dayKeys.indexOf(formatKey(created));
+          if (index < 0) return;
+          const amount = Number(order.total_amount ?? order.totalAmount ?? 0);
+          if (Number.isFinite(amount) && amount > 0) dayValues[index].amount += amount;
+        });
+
+        const maxAmount = Math.max(...dayValues.map(day => day.amount), 0);
+        const weeklyTotal = dayValues.reduce((sum, day) => sum + day.amount, 0);
+        totalEl.textContent = formatMoney(weeklyTotal);
+        chart.setAttribute('aria-label', `Paid sales over the last seven days total ${formatMoney(weeklyTotal)}.`);
+        chart.innerHTML = dayValues.map(({ date, amount }) => {
+          const height = maxAmount > 0 ? Math.max(4, (amount / maxAmount) * 100) : 3;
+          const label = new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(date);
+          const fullDate = new Intl.DateTimeFormat(undefined, { month: 'long', day: 'numeric' }).format(date);
+          return `<div class="admin-sales-day" title="${fullDate}: ${formatMoney(amount)}">
+            <div class="admin-sales-bar-track"><span class="admin-sales-bar" style="--bar-height:${height}%"></span></div>
+            <span class="admin-sales-day-label">${label}</span>
+          </div>`;
+        }).join('');
+
+        const physicalProducts = products.filter(product => product.track_inventory !== false);
+        const inStock = physicalProducts.filter(product => Number(product.stock) > 3).length;
+        const lowStockCount = physicalProducts.filter(product => Number(product.stock) > 0 && Number(product.stock) <= 3).length;
+        const soldOut = physicalProducts.filter(product => Number(product.stock) <= 0).length;
+        const productCount = Math.max(physicalProducts.length, 1);
+        document.getElementById('stockChartTotal').textContent = totalStock.toLocaleString();
+        const stockChart = document.getElementById('stockChart');
+        stockChart.setAttribute('aria-label', `Inventory status: ${inStock} in stock, ${lowStockCount} low stock, ${soldOut} sold out.`);
+        stockChart.innerHTML = [
+          { className: 'healthy', count: inStock },
+          { className: 'low', count: lowStockCount },
+          { className: 'empty', count: soldOut }
+        ].filter(segment => segment.count > 0).map(segment =>
+          `<span class="admin-stock-segment ${segment.className}" style="width:${segment.count / productCount * 100}%"></span>`
+        ).join('');
+        document.getElementById('stockChartLegend').innerHTML = [
+          { label: 'In stock', count: inStock, color: '#176C4B' },
+          { label: 'Low stock', count: lowStockCount, color: '#80530D' },
+          { label: 'Sold out', count: soldOut, color: '#A4253B' }
+        ].map(item => `<div class="admin-stock-legend-item"><span class="admin-stock-dot" style="background:${item.color}"></span>${item.label} <strong>${item.count}</strong></div>`).join('');
       }
 
       // Render Products Table
@@ -1300,17 +1533,17 @@
         );
 
         if (filtered.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:30px; color:#8E8A9F;">No products found matching your search.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:30px; color:var(--admin-quiet);">No products found matching your search.</td></tr>';
           return;
         }
 
         filtered.forEach((prod, index) => {
           const stock = parseInt(prod.stock, 10) || 0;
-          let statusBadge = '<span class="status-badge in-stock"><span style="width:6px; height:6px; border-radius:50%; background:#10B981;"></span> In Stock</span>';
+          let statusBadge = '<span class="status-badge in-stock"><span style="width:6px; height:6px; border-radius:50%; background:#176C4B;"></span> In Stock</span>';
           if (stock === 0) {
-            statusBadge = '<span class="status-badge sold-out"><span style="width:6px; height:6px; border-radius:50%; background:#EF4444;"></span> Sold Out</span>';
+            statusBadge = '<span class="status-badge sold-out"><span style="width:6px; height:6px; border-radius:50%; background:#A4253B;"></span> Sold Out</span>';
           } else if (stock <= 3) {
-            statusBadge = `<span class="status-badge low-stock"><span style="width:6px; height:6px; border-radius:50%; background:#F59E0B;"></span> Only ${stock} Left</span>`;
+            statusBadge = `<span class="status-badge low-stock"><span style="width:6px; height:6px; border-radius:50%; background:#80530D;"></span> Only ${stock} Left</span>`;
           }
 
           const parsedPrice = typeof prod.price === 'number'
@@ -1322,7 +1555,7 @@
           tr.innerHTML = `
             <td>
               <div class="admin-prod-cell">
-                <img src="${escapeHtml(prod.image || 'assets/logo-emblem.jpg')}" alt="${escapeHtml(prod.title)}" class="admin-prod-thumb" onerror="this.src='assets/logo-emblem.jpg'">
+                <img src="${escapeHtml(prod.image || 'assets/logo-emblem.jpg')}" alt="${escapeHtml(prod.title)}" class="admin-prod-thumb" width="48" height="48" loading="lazy" decoding="async" onerror="this.src='assets/logo-emblem.jpg'">
                 <div>
                   <div class="admin-prod-title">${escapeHtml(prod.title)}</div>
                   <div class="admin-prod-category">${escapeHtml(prod.volume || prod.category || 'Formulation')}</div>
@@ -1341,7 +1574,7 @@
             <td style="text-align: right;">
               <div style="display: inline-flex; gap: 8px;">
                 <button type="button" class="admin-btn-secondary edit-prod-btn" data-id="${escapeHtml(prod.id)}">Edit</button>
-                <button type="button" class="admin-btn-secondary delete-prod-btn" data-id="${escapeHtml(prod.id)}" style="color:#FF6B8B;">Delete</button>
+                <button type="button" class="admin-btn-secondary delete-prod-btn" data-id="${escapeHtml(prod.id)}" style="color:#A4253B;">Delete</button>
               </div>
             </td>
           `;
@@ -1446,6 +1679,7 @@
         document.getElementById('formCategory').value = prod.category || '';
         document.getElementById('formImage').value = prod.image || '';
         document.getElementById('formDesc').value = prod.description || '';
+        document.getElementById('formVariants').value = JSON.stringify(Array.isArray(prod.variants) ? prod.variants : [], null, 2);
         productModal.classList.add('active');
       }
 
@@ -1457,12 +1691,38 @@
         e.preventDefault();
         const id = document.getElementById('formProductId').value;
         const title = document.getElementById('formTitle').value.trim();
-        const rawPrice = parseFloat(document.getElementById('formPrice').value) || 25.00;
-        const stockVal = parseInt(document.getElementById('formStock').value, 10);
-        const stock = isNaN(stockVal) ? 0 : Math.max(0, stockVal);
+        const rawPrice = Number(document.getElementById('formPrice').value);
+        const stockVal = Number(document.getElementById('formStock').value);
+        if (!Number.isFinite(rawPrice) || rawPrice <= 0 || !Number.isSafeInteger(stockVal) || stockVal < 0 || stockVal > 2147483647) {
+          alert('Enter a positive product price and a whole stock quantity from 0 to 2,147,483,647.');
+          return;
+        }
+        const stock = stockVal;
         const category = document.getElementById('formCategory').value.trim();
         const image = document.getElementById('formImage').value.trim() || 'assets/shop/xxxtra-strength-regrowth-serum-enhanced.jpg';
         const desc = document.getElementById('formDesc').value.trim();
+        let variants;
+        try {
+          variants = JSON.parse(document.getElementById('formVariants').value || '[]');
+          if (!Array.isArray(variants)) throw new Error('Options must be a JSON list.');
+        } catch (error) {
+          alert(`Please correct the options JSON: ${error.message}`);
+          return;
+        }
+        const optionNames = new Set();
+        if (variants.length > 20 || variants.some(option => {
+          if (!option || typeof option.name !== 'string' || !option.name.trim() || option.name.trim().length > 100) return true;
+          const price = Number(option.price);
+          const name = option.name.trim();
+          if (optionNames.has(name) || !Number.isFinite(price) || price <= 0 || price > 99999999.99) return true;
+          optionNames.add(name);
+          option.name = name;
+          option.price = Number(price.toFixed(2));
+          return false;
+        })) {
+          alert('Options need unique names and positive prices. Add no more than 20 options.');
+          return;
+        }
 
         const prods = getProducts();
         let targetProduct = null;
@@ -1479,6 +1739,7 @@
             p.category = category;
             p.image = image;
             p.description = desc;
+            p.variants = variants;
             targetProduct = p;
           }
         } else {
@@ -1493,7 +1754,8 @@
             category: category,
             volume: 'Standard Size',
             image: image,
-            description: desc
+            description: desc,
+            variants: variants
           };
           prods.unshift(targetProduct);
           cloudMethod = 'POST';
@@ -1510,7 +1772,7 @@
         tbody.innerHTML = '';
 
         if (orders.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:#8E8A9F;">No customer orders placed yet. Live verified orders will appear here automatically.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--admin-quiet);">No customer orders placed yet. Live verified orders will appear here automatically.</td></tr>';
           return;
         }
 
@@ -1523,32 +1785,32 @@
           const total = parseFloat(order.total_amount || order.totalAmount || 0);
           const orderDate = (order.created_at || order.date || '').replace('T', ' ').substring(0, 16);
           const itemsSummary = (order.items || []).map(i => `${Number(i.qty || i.quantity || 1)}x ${escapeHtml(i.title || i.id)}`).join(', ');
-          const trackingInfo = order.tracking_number ? `<div style="font-size:11px; color:#34D399; margin-top:3px;">${escapeHtml(order.carrier || 'Tracking')}: ${escapeHtml(order.tracking_number)}</div>` : '';
+          const trackingInfo = order.tracking_number ? `<div style="font-size:11px; color:#176C4B; margin-top:3px;">${escapeHtml(order.carrier || 'Tracking')}: ${escapeHtml(order.tracking_number)}</div>` : '';
 
           const emailStatus = order.email_status || 'pending';
           const merchantStatus = order.merchant_alert_status || 'pending';
           const hasFailedNotif = ['failed', 'retrying', 'bounced', 'complained'].includes(emailStatus) || ['failed', 'retrying', 'bounced'].includes(merchantStatus);
           const notifBadge = hasFailedNotif
-            ? `<div style="font-size:10.5px; color:#F59E0B; margin-top:3px;">⚠️ Alert: ${escapeHtml(merchantStatus)} | Receipt: ${escapeHtml(emailStatus)}</div>`
-            : `<div style="font-size:10.5px; color:#8E8A9F; margin-top:3px;">Receipt: ${escapeHtml(emailStatus)}</div>`;
+            ? `<div style="font-size:10.5px; color:#80530D; margin-top:3px;">Attention: ${escapeHtml(merchantStatus)} · Receipt: ${escapeHtml(emailStatus)}</div>`
+            : `<div style="font-size:10.5px; color:var(--admin-quiet); margin-top:3px;">Receipt: ${escapeHtml(emailStatus)}</div>`;
 
           let statusClass = 'pending';
           let statusLabel = fulfillment;
           if (isShipped) {
             statusClass = 'shipped';
-            statusLabel = '✓ Shipped';
+            statusLabel = 'Shipped';
           } else if (isBackordered) {
             statusClass = 'sold-out';
-            statusLabel = '⚠️ Backordered';
+            statusLabel = 'Backordered';
           }
 
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td><strong style="color:var(--admin-pink-light);">${escapeHtml(order.id)}</strong></td>
-            <td style="color:#9C97AA; font-size:12px;">${escapeHtml(orderDate)}</td>
+            <td style="color:var(--admin-muted); font-size:12px;">${escapeHtml(orderDate)}</td>
             <td>
               <div><strong>${escapeHtml(customerName)}</strong></div>
-              <div style="font-size:11.5px; color:#8E8A9F;">${escapeHtml(customerEmail)}</div>
+              <div style="font-size:11.5px; color:var(--admin-quiet);">${escapeHtml(customerEmail)}</div>
             </td>
             <td style="max-width:260px; font-size:12.5px;">${itemsSummary || 'Signature Products'}</td>
             <td><strong>$${total.toFixed(2)}</strong></td>
@@ -1562,7 +1824,7 @@
             <td style="text-align: right;">
               <div style="display:inline-flex; gap:6px;">
                 <button type="button" class="admin-btn-secondary view-receipt-btn" data-id="${escapeHtml(order.id)}">View Receipt</button>
-                ${hasFailedNotif ? `<button type="button" class="admin-btn-secondary retry-notif-btn" title="Retry Notification Outbox" style="color:#F59E0B;">Retry Email</button>` : ''}
+                ${hasFailedNotif ? `<button type="button" class="admin-btn-secondary retry-notif-btn" title="Retry Notification Outbox" style="color:#80530D;">Retry Email</button>` : ''}
               </div>
             </td>
           `;
@@ -1626,6 +1888,7 @@
         const customerEmail = order.customer_email || order.customerEmail || '';
         const customerPhone = order.customer_phone || order.customerPhone || '';
         const total = parseFloat(order.total_amount || order.totalAmount || 0);
+        const shippingAmount = parseFloat(order.shipping_amount || order.shippingAmount || 0);
         const orderDate = (order.created_at || order.date || '').replace('T', ' ').substring(0, 16);
         const paymentStatus = order.payment_status || order.paymentStatus || 'Paid (Stripe)';
 
@@ -1642,10 +1905,10 @@
           const qty = Number(item.qty || item.quantity || 1);
           const price = parseFloat(item.price || 0);
           return `
-            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--admin-border);">
               <div>
                 <strong>${escapeHtml(item.title || item.id)}</strong>
-                <div style="font-size:11.5px; color:#8E8A9F;">Qty: ${qty} ${item.variant ? '• ' + escapeHtml(item.variant) : ''}</div>
+                <div style="font-size:11.5px; color:var(--admin-quiet);">Qty: ${qty} ${item.variant ? '• ' + escapeHtml(item.variant) : ''}</div>
               </div>
               <strong>$${(price * qty).toFixed(2)}</strong>
             </div>
@@ -1653,37 +1916,37 @@
         }).join('');
 
         const trackingSection = order.tracking_number ? `
-          <div style="background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.3); border-radius:6px; padding:10px; margin-bottom:14px; font-size:12px; color:#34D399;">
+          <div style="background:#EAF5EF; border:1px solid #C9E5D4; border-radius:6px; padding:10px; margin-bottom:14px; font-size:12px; color:#176C4B;">
             <strong>Shipment Courier:</strong> ${escapeHtml(order.carrier || 'USPS')} • <strong>Tracking Number:</strong> ${escapeHtml(order.tracking_number)}
           </div>
         ` : '';
 
         const backorderNote = (order.fulfillment_status === 'Backordered_Action_Required') ? `
-          <div style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); border-radius:6px; padding:10px; margin-bottom:14px; font-size:12px; color:#FCA5A5;">
+          <div style="background:#FBECEF; border:1px solid #EBC5CD; border-radius:6px; padding:10px; margin-bottom:14px; font-size:12px; color:#A4253B;">
             <strong>⚠️ Inventory Shortfall:</strong> ${escapeHtml(order.notes || 'One or more items were backordered at purchase. Contact client or issue refund.')}
           </div>
         ` : '';
 
         container.innerHTML = `
-          <div style="text-align:center; padding-bottom:16px; border-bottom:1px solid rgba(255,255,255,0.1); margin-bottom:16px;">
+          <div style="text-align:center; padding-bottom:16px; border-bottom:1px solid var(--admin-border); margin-bottom:16px;">
             <div style="font-family:var(--font-serif); font-size:24px; font-weight:700;">OFF DA HOOK SALON SUITES</div>
-            <div style="font-size:12px; color:#A39EB2;">Phenix Salon Suites Suite #192, 25300 Rockaway Blvd, Rosedale, NY 11422</div>
-            <div style="font-size:12px; color:#A39EB2;">(347) 238-1602 • offdahookhairsalon@gmail.com</div>
+            <div style="font-size:12px; color:var(--admin-muted);">Phenix Salon Suites Suite #192, 25300 Rockaway Blvd, Rosedale, NY 11422</div>
+            <div style="font-size:12px; color:var(--admin-muted);">(347) 238-1602 • offdahookhairsalon@gmail.com</div>
           </div>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
             <div>
-              <div style="font-size:11px; text-transform:uppercase; color:#8E8A9F;">Billed &amp; Shipped To:</div>
+              <div style="font-size:11px; text-transform:uppercase; color:var(--admin-quiet);">Billed &amp; Shipped To:</div>
               <div><strong>${escapeHtml(customerName)}</strong></div>
-              <div style="font-size:12px; color:#C2BFD0;">${escapeHtml(formattedAddress)}</div>
-              <div style="font-size:12px; color:#C2BFD0;">${escapeHtml(customerEmail)}</div>
-              <div style="font-size:12px; color:#C2BFD0;">${escapeHtml(customerPhone)}</div>
+              <div style="font-size:12px; color:var(--admin-muted);">${escapeHtml(formattedAddress)}</div>
+              <div style="font-size:12px; color:var(--admin-muted);">${escapeHtml(customerEmail)}</div>
+              <div style="font-size:12px; color:var(--admin-muted);">${escapeHtml(customerPhone)}</div>
             </div>
             <div style="text-align:right;">
-              <div style="font-size:11px; text-transform:uppercase; color:#8E8A9F;">Order Reference:</div>
+              <div style="font-size:11px; text-transform:uppercase; color:var(--admin-quiet);">Order Reference:</div>
               <div style="font-size:16px; font-weight:800; color:var(--admin-pink-light);">${escapeHtml(order.id)}</div>
-              <div style="font-size:12px; color:#9C97AA;">${escapeHtml(orderDate)}</div>
-              <div style="font-size:12px; color:#34D399; font-weight:700; margin-top:4px;">${escapeHtml(paymentStatus)}</div>
+              <div style="font-size:12px; color:var(--admin-muted);">${escapeHtml(orderDate)}</div>
+              <div style="font-size:12px; color:#176C4B; font-weight:700; margin-top:4px;">${escapeHtml(paymentStatus)}</div>
             </div>
           </div>
 
@@ -1691,16 +1954,20 @@
           ${trackingSection}
 
           <div style="margin-bottom:16px;">
-            <div style="font-size:11px; text-transform:uppercase; color:#8E8A9F; margin-bottom:6px;">Purchased Formulas:</div>
+            <div style="font-size:11px; text-transform:uppercase; color:var(--admin-quiet); margin-bottom:6px;">Purchased Formulas:</div>
             ${itemsHtml}
           </div>
 
+          <div style="display:flex; justify-content:space-between; padding-top:8px; color:var(--admin-muted);">
+            <span>Delivery:</span>
+            <span>$${shippingAmount.toFixed(2)}</span>
+          </div>
           <div style="display:flex; justify-content:space-between; padding-top:8px; font-size:16px; font-weight:800;">
             <span>Total Paid (USD):</span>
             <span style="color:var(--admin-pink-light);">$${total.toFixed(2)}</span>
           </div>
 
-          <div style="margin-top:20px; padding:12px; background:rgba(255,255,255,0.03); border-radius:6px; font-size:11.5px; color:#8E8A9F; text-align:center;">
+          <div style="margin-top:20px; padding:12px; background:#F5F2F7; border-radius:6px; font-size:11.5px; color:var(--admin-quiet); text-align:center;">
             Verified order record processed by Off Da Hook Salon Suites.
           </div>
         `;
@@ -1710,21 +1977,6 @@
 
       closeReceiptBtn.addEventListener('click', () => receiptModal.classList.remove('active'));
       doneReceiptBtn.addEventListener('click', () => receiptModal.classList.remove('active'));
-
-      // Settings
-      const savePinBtn = document.getElementById('savePinBtn');
-      savePinBtn.addEventListener('click', () => {
-        const val = document.getElementById('settingNewPin').value.trim();
-        if (val) {
-          localStorage.setItem(STORAGE_KEY_PIN, val);
-          showToast('Dashboard Access PIN updated');
-        }
-      });
-
-      const saveApiKeysBtn = document.getElementById('saveApiKeysBtn');
-      saveApiKeysBtn.addEventListener('click', () => {
-        showToast('API credentials saved for live deployment');
-      });
 
       // Init
       function initDashboard() {

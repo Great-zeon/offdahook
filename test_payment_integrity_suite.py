@@ -877,9 +877,9 @@ record_test("TC-60", "Notification", "STATIC REVIEW", "resend-webhook.js enforce
 p61 = "escapeHtml" in orders_js and "ALLOWED_FULFILLMENT_STATUSES" in orders_js and "sendEmailViaResendRest" in orders_js
 record_test("TC-61", "Admin", "STATIC REVIEW", "orders.js escapes HTML receipts, enforces status allowlist, and uses shared timeout email sender", "Escaping + allowlist + shared sender", f"Passed={p61}", p61)
 
-# TC-62: products.js allows stock=0 creation without 0||10 fallback bug
-p62 = "stock !== undefined && stock !== null && !isNaN(parseInt(stock, 10))" in products_js
-record_test("TC-62", "Admin", "STATIC REVIEW", "products.js allows stock=0 product creation safely", "Explicit zero-safe parsing", f"Passed={p62}", p62)
+# TC-62: products.js allows stock=0 creation and rejects malformed/non-integer inventory
+p62 = "Number.isSafeInteger(parsedStockNumber) || parsedStockNumber < 0" in products_js and "stock !== undefined && stock !== null" in products_js
+record_test("TC-62", "Admin", "STATIC REVIEW", "products.js allows stock=0 while rejecting malformed or unsafe stock values", "Strict integer validation with explicit zero support", f"Passed={p62}", p62)
 
 # TC-63: auth.js checks typeof pin === 'string' before trim()
 p63 = "typeof pin !== 'string'" in auth_js
@@ -889,9 +889,9 @@ record_test("TC-63", "Security", "STATIC REVIEW", "auth.js rejects non-string pi
 p64 = "claimNotifications" in outbox_js and "Idempotency-Key" in outbox_js
 record_test("TC-64", "Notification", "STATIC REVIEW", "_notification-outbox.js uses atomic lease claiming and Resend Idempotency-Key header", "Atomic claim + idempotency header", f"Passed={p64}", p64)
 
-# TC-65: _payment-validation.js prevents completed intent replay across different sessions
-p65 = "INTENT_ALREADY_USED" in pv_js and "expectedAdjustedCents" in pv_js
-record_test("TC-65", "Checkout", "STATIC REVIEW", "_payment-validation.js rejects intent replay and reconciles integer total cents with tax/discount", "Replay guard + exact cents match", f"Passed={p65}", p65)
+# TC-65: _payment-validation.js prevents completed intent replay and enforces delivery pricing
+p65 = "INTENT_ALREADY_USED" in pv_js and "allowedShipping" in pv_js and "EXPRESS_SHIPPING_CENTS: 5000" in pv_js
+record_test("TC-65", "Checkout", "STATIC REVIEW", "_payment-validation.js rejects intent replay and enforces 10% standard / $50 express delivery", "Replay guard + approved shipping rates", f"Passed={p65}", p65)
 
 print("=" * 70)
 print(f"AUTOMATED TEST RESULTS: {tests_passed} PASSED / {tests_run} EXECUTED")

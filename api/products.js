@@ -16,6 +16,21 @@ if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
   );
 }
 
+function validateVariants(value) {
+  if (!Array.isArray(value) || value.length > 20) return null;
+  const seenNames = new Set();
+  const normalized = [];
+  for (const option of value) {
+    if (!option || typeof option.name !== 'string' || !option.name.trim() || option.name.trim().length > 100) return null;
+    const name = option.name.trim();
+    const price = Number(option.price);
+    if (seenNames.has(name) || !Number.isFinite(price) || price <= 0 || price > 99999999.99) return null;
+    seenNames.add(name);
+    normalized.push({ name, price: Number(price.toFixed(2)) });
+  }
+  return normalized;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'application/json');
   applySecureCors(req, res, 'GET, POST, PUT, DELETE, OPTIONS', 'Content-Type, Authorization');
@@ -88,21 +103,29 @@ module.exports = async (req, res) => {
 
       const updates = { updated_at: new Date().toISOString() };
       if (typeof stock !== 'undefined') {
-        const parsedStock = parseInt(stock, 10);
-        if (isNaN(parsedStock) || parsedStock < 0) return res.status(400).json({ success: false, error: 'Stock must be a non-negative integer' });
+        const parsedStock = Number(stock);
+        if (!Number.isSafeInteger(parsedStock) || parsedStock < 0 || parsedStock > 2147483647) return res.status(400).json({ success: false, error: 'Stock must be a non-negative 32-bit integer' });
         updates.stock = parsedStock;
       }
       if (typeof price !== 'undefined') {
-        const parsedPrice = parseFloat(price);
-        if (isNaN(parsedPrice) || parsedPrice < 0) return res.status(400).json({ success: false, error: 'Price must be non-negative' });
+        const parsedPrice = Number(price);
+        if (!Number.isFinite(parsedPrice) || parsedPrice <= 0 || parsedPrice > 99999999.99) return res.status(400).json({ success: false, error: 'Price must be greater than $0 and at most $99,999,999.99' });
         updates.price = Number(parsedPrice.toFixed(2));
       }
-      if (title) updates.title = String(title).trim();
+      if (typeof title !== 'undefined') {
+        if (typeof title !== 'string' || !title.trim() || title.trim().length > 200) return res.status(400).json({ success: false, error: 'Title must contain 1 to 200 characters' });
+        updates.title = title.trim();
+      }
       if (typeof category !== 'undefined') updates.category = category;
       if (typeof description !== 'undefined') updates.description = description;
       if (typeof image !== 'undefined') updates.image = image;
       if (typeof is_active === 'boolean') updates.is_active = is_active;
       if (typeof track_inventory === 'boolean') updates.track_inventory = track_inventory;
+      if (typeof req.body?.variants !== 'undefined') {
+        const variants = validateVariants(req.body.variants);
+        if (!variants) return res.status(400).json({ success: false, error: 'Variants must be a list of up to 20 unique names with positive prices.' });
+        updates.variants = variants;
+      }
 
       const { data, error } = await supabase
         .from('products')
@@ -121,17 +144,27 @@ module.exports = async (req, res) => {
         return res.status(401).json({ success: false, error: 'Unauthorized: Session expired or invalid' });
       }
 
-      const { id, title, price, stock, category, volume, image, description, track_inventory } = req.body || {};
-      const parsedPrice = parseFloat(price);
-      if (!title || isNaN(parsedPrice) || parsedPrice < 0) {
-        return res.status(400).json({ success: false, error: 'Valid title and non-negative price are required' });
+      const { id, title, price, stock, category, volume, image, description, track_inventory, variants: rawVariants } = req.body || {};
+      const parsedPrice = Number(price);
+      if (typeof title !== 'string' || !title.trim() || title.trim().length > 200 || !Number.isFinite(parsedPrice) || parsedPrice <= 0 || parsedPrice > 99999999.99) {
+        return res.status(400).json({ success: false, error: 'Valid title and positive price are required' });
       }
 
-      const parsedStock = stock !== undefined && stock !== null && !isNaN(parseInt(stock, 10))
-        ? Math.max(0, parseInt(stock, 10))
+      const parsedStockNumber = stock !== undefined && stock !== null ? Number(stock) : 10;
+      if (!Number.isSafeInteger(parsedStockNumber) || parsedStockNumber < 0 || parsedStockNumber > 2147483647) {
+        return res.status(400).json({ success: false, error: 'Stock must be a non-negative 32-bit integer' });
+      }
+      const parsedStock = stock !== undefined && stock !== null
+        ? parsedStockNumber
         : 10;
 
-      const prodId = id || String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      const prodId = id || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      if (typeof prodId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,99}$/.test(prodId)) {
+        return res.status(400).json({ success: false, error: 'Product ID must use lowercase letters, numbers, and hyphens (max 100 characters)' });
+      }
+
+      const variants = typeof rawVariants === 'undefined' ? [] : validateVariants(rawVariants);
+      if (!variants) return res.status(400).json({ success: false, error: 'Variants must be a list of up to 20 unique names with positive prices.' });
 
       if (!supabase) {
         return res.status(503).json({ success: false, error: 'Database service unavailable' });
@@ -145,6 +178,7 @@ module.exports = async (req, res) => {
           price: Number(parsedPrice.toFixed(2)),
           stock: parsedStock,
           track_inventory: typeof track_inventory === 'boolean' ? track_inventory : true,
+          variants,
           is_active: true,
           category: category || 'general',
           volume: volume || 'Standard Size',

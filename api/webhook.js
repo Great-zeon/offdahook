@@ -194,6 +194,7 @@ const handler = async (req, res) => {
             customer_phone: customerPhone,
             shipping_address: shippingAddress,
             subtotal: subtotalAmount,
+            shipping_amount: validatedSession.shippingAmountCents / 100,
             total_amount: totalAmount,
             payment_method: 'Stripe',
             event_type: event.type

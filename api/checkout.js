@@ -9,10 +9,8 @@
 // ========================================================================
 const Stripe = require('stripe');
 const { createClient } = require('@supabase/supabase-js');
-const fs = require('fs');
-const path = require('path');
 const crypto = require('crypto');
-const { applySecureCors, STORE_CONFIG } = require('./_payment-validation');
+const { applySecureCors, STORE_CONFIG, resolveProductPrice } = require('./_payment-validation');
 
 let stripe = null;
 if (process.env.STRIPE_SECRET_KEY) {
@@ -27,31 +25,6 @@ if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     process.env.SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY
   );
-}
-
-// Helper: Authoritative local catalog lookup if Supabase connection is pending
-function getLocalCatalogProduct(id) {
-  try {
-    const filePath = path.join(process.cwd(), 'assets', 'shop', 'products.json');
-    if (fs.existsSync(filePath)) {
-      const items = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      const found = items.find(p => p.id === id);
-      if (found) {
-        return {
-          id: found.id,
-          title: found.title,
-          price: parseFloat((found.price || '0').replace(/[^0-9.]/g, '')),
-          stock: found.stock || 10,
-          track_inventory: true,
-          is_active: true,
-          image: found.mainImage || found.image
-        };
-      }
-    }
-  } catch (e) {
-    console.error('Error reading local catalog fallback:', e);
-  }
-  return null;
 }
 
 module.exports = async (req, res) => {
@@ -69,7 +42,7 @@ module.exports = async (req, res) => {
   try {
     const { items, customerEmail } = req.body;
 
-    if (!items || !Array.isArray(items) || items.length === 0) {
+    if (!items || !Array.isArray(items) || items.length === 0 || items.length > 100) {
       return res.status(400).json({ success: false, error: 'Your crown bag is empty. Please select formulas before checking out.' });
     }
 
@@ -81,10 +54,32 @@ module.exports = async (req, res) => {
       });
     }
 
+    // Orders and stock must be backed by the live catalog and atomic database
+    // fulfillment path. A local JSON fallback can become stale and oversell.
+    if (!supabase) {
+      return res.status(503).json({ success: false, error: 'Online checkout is not available until the inventory database is configured.' });
+    }
+
     // 2. Authoritative Server-Side Product & Inventory Verification
     // CRITICAL: Prices and stock are fetched strictly from the database; client prices ignored.
     const verifiedLineItems = [];
     const sanitizedCartMetadata = [];
+    const requestedQuantities = new Map();
+
+    for (const item of items) {
+      const quantity = Number(item?.quantity);
+      if (!item?.id || typeof item.id !== 'string' || !Number.isInteger(quantity) || quantity <= 0 || quantity > 10000) {
+        return res.status(400).json({ success: false, error: 'Invalid cart contents or quantity. Please clear your bag and re-add your formulas.' });
+      }
+      if (typeof item.variant !== 'undefined' && (typeof item.variant !== 'string' || item.variant.length > 100)) {
+        return res.status(400).json({ success: false, error: 'Invalid product option. Please select an available option and try again.' });
+      }
+      const combined = (requestedQuantities.get(item.id) || 0) + quantity;
+      if (!Number.isSafeInteger(combined) || combined > 10000) {
+        return res.status(400).json({ success: false, error: 'The combined quantity for a formula exceeds the checkout limit.' });
+      }
+      requestedQuantities.set(item.id, combined);
+    }
 
     for (const item of items) {
       const productId = item.id;
@@ -99,21 +94,17 @@ module.exports = async (req, res) => {
 
       let authoritativeProduct = null;
 
-      if (supabase) {
-        const { data: dbProd, error } = await supabase
-          .from('products')
-          .select('id, title, price, stock, image, is_active, track_inventory')
-          .eq('id', productId)
-          .single();
+      const { data: dbProd, error: productError } = await supabase
+        .from('products')
+        .select('id, title, price, stock, image, is_active, track_inventory, variants')
+        .eq('id', productId)
+        .maybeSingle();
 
-        if (!error && dbProd) {
-          authoritativeProduct = dbProd;
-        }
+      if (productError) {
+        console.error('Checkout catalog lookup failed:', productError.message);
+        return res.status(503).json({ success: false, error: 'Inventory could not be verified. Please try checkout again shortly.' });
       }
-
-      if (!authoritativeProduct) {
-        authoritativeProduct = getLocalCatalogProduct(productId);
-      }
+      authoritativeProduct = dbProd;
 
       if (!authoritativeProduct || authoritativeProduct.is_active === false) {
         return res.status(400).json({
@@ -123,14 +114,22 @@ module.exports = async (req, res) => {
       }
 
       const trackInventory = authoritativeProduct.track_inventory !== false;
-      if (trackInventory && authoritativeProduct.stock < quantity) {
+      if (trackInventory && authoritativeProduct.stock < requestedQuantities.get(productId)) {
         return res.status(400).json({
           success: false,
           error: `Apologies! "${authoritativeProduct.title}" only has ${authoritativeProduct.stock} unit(s) remaining in stock.`
         });
       }
 
-      const authoritativePrice = parseFloat(authoritativeProduct.price);
+      const requestedVariant = typeof item.variant === 'string' ? item.variant.trim() : '';
+      const authoritativePrice = resolveProductPrice(authoritativeProduct, requestedVariant);
+      if (authoritativePrice === null) {
+        if (requestedVariant) {
+          return res.status(400).json({ success: false, error: `The selected option for "${authoritativeProduct.title}" is unavailable. Please choose an available option.` });
+        }
+        console.error(`Invalid catalog price for product ${productId}`);
+        return res.status(503).json({ success: false, error: 'A product price needs to be corrected before checkout can continue.' });
+      }
       const unitAmountInCents = Math.round(authoritativePrice * 100);
 
       const imageUrl = authoritativeProduct.image && authoritativeProduct.image.startsWith('http')
@@ -142,11 +141,11 @@ module.exports = async (req, res) => {
           currency: 'usd',
           product_data: {
             name: authoritativeProduct.title,
-            description: item.variant ? `Variant: ${item.variant}` : 'Off Da Hook Signature Formula',
+            description: requestedVariant ? `Variant: ${requestedVariant}` : 'Off Da Hook Signature Formula',
             images: [imageUrl],
             metadata: {
               productId: authoritativeProduct.id,
-              variant: item.variant || ''
+              variant: requestedVariant
             }
           },
           unit_amount: unitAmountInCents
@@ -158,7 +157,8 @@ module.exports = async (req, res) => {
         id: authoritativeProduct.id,
         title: authoritativeProduct.title,
         qty: quantity,
-        price: authoritativePrice
+        price: authoritativePrice,
+        variant: requestedVariant
       });
     }
 
@@ -167,7 +167,8 @@ module.exports = async (req, res) => {
     // Fails closed with HTTP 503 if Supabase is configured and intent cannot be persisted.
     const intentId = `ch_intent_${crypto.randomBytes(12).toString('hex')}`;
     const subtotalCents = verifiedLineItems.reduce((acc, item) => acc + (item.price_data.unit_amount * item.quantity), 0);
-    const shippingCents = STORE_CONFIG.STANDARD_SHIPPING_CENTS; // 695 cents ($6.95)
+    const shippingCents = Math.round(subtotalCents * STORE_CONFIG.STANDARD_SHIPPING_RATE_BPS / 10000);
+    const expressShippingCents = STORE_CONFIG.EXPRESS_SHIPPING_CENTS;
     const totalCents = subtotalCents + shippingCents;
     const subtotalDollars = Number((subtotalCents / 100).toFixed(2));
     const shippingDollars = Number((shippingCents / 100).toFixed(2));
@@ -226,10 +227,21 @@ module.exports = async (req, res) => {
           shipping_rate_data: {
             type: 'fixed_amount',
             fixed_amount: { amount: shippingCents, currency: 'usd' },
-            display_name: 'Standard Priority Shipping',
+            display_name: 'Standard Delivery (10% of order subtotal)',
             delivery_estimate: {
               minimum: { unit: 'business_day', value: 2 },
               maximum: { unit: 'business_day', value: 5 }
+            }
+          }
+        },
+        {
+          shipping_rate_data: {
+            type: 'fixed_amount',
+            fixed_amount: { amount: expressShippingCents, currency: 'usd' },
+            display_name: 'Express Delivery',
+            delivery_estimate: {
+              minimum: { unit: 'business_day', value: 1 },
+              maximum: { unit: 'business_day', value: 2 }
             }
           }
         }
@@ -239,7 +251,7 @@ module.exports = async (req, res) => {
       metadata: sessionMetadata
     };
 
-    if (customerEmail && customerEmail.includes('@')) {
+    if (typeof customerEmail === 'string' && customerEmail.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
       sessionConfig.customer_email = customerEmail;
     }
 

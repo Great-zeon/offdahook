@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS products (
   price NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
   stock INTEGER NOT NULL DEFAULT 10,
   track_inventory BOOLEAN NOT NULL DEFAULT TRUE,
+  variants JSONB NOT NULL DEFAULT '[]'::jsonb,
   category TEXT,
   volume TEXT,
   image TEXT,
@@ -41,6 +42,15 @@ CREATE TABLE IF NOT EXISTS products (
 -- Idempotently add track_inventory column if table pre-existed
 ALTER TABLE products ADD COLUMN IF NOT EXISTS track_inventory BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS variants JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+-- Keep the two storefront variant selectors priced authoritatively on the server.
+UPDATE products
+SET variants = '[{"name":"Small (4 oz)","price":25.00},{"name":"Large (8 oz)","price":40.00}]'::jsonb
+WHERE id = 'xxxtra-strength-regrowth-serum' AND variants = '[]'::jsonb;
+UPDATE products
+SET variants = '[{"name":"Clear","price":20.00},{"name":"Black","price":20.00}]'::jsonb
+WHERE id = 'control-freak-edge-polish' AND variants = '[]'::jsonb;
 
 -- Ensure non-negative stock and price constraints
 ALTER TABLE products DROP CONSTRAINT IF EXISTS check_stock_non_negative;
@@ -61,6 +71,7 @@ CREATE TABLE IF NOT EXISTS orders (
   shipping_address JSONB,
   items JSONB NOT NULL,
   subtotal NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
+  shipping_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
   total_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
   payment_status TEXT NOT NULL DEFAULT 'Paid',
   payment_method TEXT NOT NULL DEFAULT 'Stripe',
@@ -87,6 +98,7 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS stripe_session_id TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_phone TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_address JSONB;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS subtotal NUMERIC(10, 2) NOT NULL DEFAULT 0.00;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS carrier TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_number TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS tracking_url TEXT;
@@ -174,10 +186,10 @@ CREATE TABLE IF NOT EXISTS checkout_intents (
   id TEXT PRIMARY KEY,
   items JSONB NOT NULL,
   subtotal NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
-  shipping_amount NUMERIC(10, 2) NOT NULL DEFAULT 6.95,
+  shipping_amount NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
   total_amount NUMERIC(10, 2) NOT NULL,
   subtotal_cents INTEGER NOT NULL DEFAULT 0,
-  shipping_cents INTEGER NOT NULL DEFAULT 695,
+  shipping_cents INTEGER NOT NULL DEFAULT 0,
   total_cents INTEGER NOT NULL DEFAULT 0,
   currency TEXT NOT NULL DEFAULT 'usd',
   stripe_session_id TEXT,
@@ -190,8 +202,10 @@ CREATE TABLE IF NOT EXISTS checkout_intents (
 ALTER TABLE checkout_intents ADD COLUMN IF NOT EXISTS stripe_session_id TEXT;
 ALTER TABLE checkout_intents ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'pending';
 ALTER TABLE checkout_intents ADD COLUMN IF NOT EXISTS subtotal_cents INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE checkout_intents ADD COLUMN IF NOT EXISTS shipping_cents INTEGER NOT NULL DEFAULT 695;
+ALTER TABLE checkout_intents ADD COLUMN IF NOT EXISTS shipping_cents INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE checkout_intents ADD COLUMN IF NOT EXISTS total_cents INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE checkout_intents ALTER COLUMN shipping_amount SET DEFAULT 0.00;
+ALTER TABLE checkout_intents ALTER COLUMN shipping_cents SET DEFAULT 0;
 
 CREATE INDEX IF NOT EXISTS idx_checkout_intents_session ON checkout_intents(stripe_session_id);
 CREATE INDEX IF NOT EXISTS idx_checkout_intents_status ON checkout_intents(status, expires_at);
@@ -513,7 +527,7 @@ BEGIN
   IF v_has_shortfall THEN
     INSERT INTO orders (
       id, stripe_session_id, customer_name, customer_email,
-      customer_phone, shipping_address, items, subtotal,
+      customer_phone, shipping_address, items, subtotal, shipping_amount,
       total_amount, payment_status, payment_method, fulfillment_status,
       email_receipt_sent, email_status, email_last_error, notes, created_at, updated_at
     ) VALUES (
@@ -525,6 +539,7 @@ BEGIN
       (p_order->'shipping_address')::jsonb,
       p_items,
       COALESCE((p_order->>'subtotal')::numeric, 0.00),
+      COALESCE((p_order->>'shipping_amount')::numeric, 0.00),
       COALESCE((p_order->>'total_amount')::numeric, 0.00),
       'Paid',
       COALESCE(p_order->>'payment_method', 'Stripe'),
@@ -613,7 +628,7 @@ BEGIN
 
   INSERT INTO orders (
     id, stripe_session_id, customer_name, customer_email,
-    customer_phone, shipping_address, items, subtotal,
+    customer_phone, shipping_address, items, subtotal, shipping_amount,
     total_amount, payment_status, payment_method, fulfillment_status,
     email_receipt_sent, email_status, created_at, updated_at
   ) VALUES (
@@ -625,6 +640,7 @@ BEGIN
     (p_order->'shipping_address')::jsonb,
     p_items,
     COALESCE((p_order->>'subtotal')::numeric, 0.00),
+    COALESCE((p_order->>'shipping_amount')::numeric, 0.00),
     COALESCE((p_order->>'total_amount')::numeric, 0.00),
     'Paid',
     COALESCE(p_order->>'payment_method', 'Stripe'),

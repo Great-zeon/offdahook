@@ -6,7 +6,8 @@
 
 const STORE_CONFIG = {
   CURRENCY: 'usd',
-  STANDARD_SHIPPING_CENTS: 695, // $6.95 Standard Priority Shipping
+  STANDARD_SHIPPING_RATE_BPS: 1000, // Standard delivery is 10% of merchandise subtotal
+  EXPRESS_SHIPPING_CENTS: 5000, // $50.00 express delivery
   ALLOWED_SESSION_REGEX: /^cs_(test|live)_[a-zA-Z0-9]+$/,
   ALLOWED_ORIGINS: [
     'https://offdahook.vercel.app',
@@ -119,21 +120,31 @@ function validateStripeSession(session, options = {}) {
       throw err;
     }
 
-    // Integer-Cents Reconciliation against Stripe's authoritative paid total
-    const expectedTotalCents = Number.isInteger(intent.total_cents) && intent.total_cents > 0
-      ? intent.total_cents
-      : Math.round(Number(intent.total_amount) * 100);
-
+    // Validate Stripe's selected shipping option against the server-side policy.
+    // Stripe exposes this as shipping_cost.amount_total on completed sessions.
+    const merchandiseCents = Number.isInteger(intent.subtotal_cents)
+      ? intent.subtotal_cents
+      : Math.round(Number(intent.subtotal) * 100);
+    const actualMerchandiseCents = Number.isInteger(session.amount_subtotal)
+      ? session.amount_subtotal
+      : merchandiseCents;
+    const shippingCents = Number.isInteger(session.shipping_cost?.amount_total)
+      ? session.shipping_cost.amount_total
+      : Number.isInteger(session.total_details?.amount_shipping)
+        ? session.total_details.amount_shipping
+        : null;
     const taxCents = Number(session.total_details?.amount_tax || 0);
     const discountCents = Number(session.total_details?.amount_discount || 0);
-    const expectedAdjustedCents = expectedTotalCents + taxCents - discountCents;
+    const allowedShipping = [
+      Math.round(merchandiseCents * STORE_CONFIG.STANDARD_SHIPPING_RATE_BPS / 10000),
+      STORE_CONFIG.EXPRESS_SHIPPING_CENTS
+    ];
+    const expectedTotalCents = merchandiseCents + (shippingCents || 0) + taxCents - discountCents;
 
-    if (!Number.isNaN(expectedTotalCents)) {
-      if (session.amount_total < expectedAdjustedCents || session.amount_total !== expectedAdjustedCents) {
-        const err = new Error(`Stripe paid amount (${session.amount_total}c) does not match expected checkout intent total (${expectedAdjustedCents}c)`);
-        err.code = 'AMOUNT_MISMATCH';
-        throw err;
-      }
+    if (actualMerchandiseCents !== merchandiseCents || shippingCents === null || !allowedShipping.includes(shippingCents) || session.amount_total !== expectedTotalCents) {
+      const err = new Error('Stripe paid amount, merchandise subtotal, or selected shipping rate does not match the checkout intent');
+      err.code = 'AMOUNT_MISMATCH';
+      throw err;
     }
 
     if (Array.isArray(intent.items)) {
@@ -205,6 +216,9 @@ function validateStripeSession(session, options = {}) {
     currency: session.currency.toLowerCase(),
     amountTotalCents: session.amount_total,
     amountTotalDollars: session.amount_total / 100,
+    shippingAmountCents: Number.isInteger(session.shipping_cost?.amount_total)
+      ? session.shipping_cost.amount_total
+      : Number(session.total_details?.amount_shipping || 0),
     items: items
   };
 }
@@ -236,11 +250,24 @@ function maskEmail(email) {
   return `${user[0]}***${user[user.length - 1]}@${domain}`;
 }
 
+function resolveProductPrice(product, variantName = '') {
+  if (!product || typeof product !== 'object') return null;
+  let price = Number(product.price);
+  if (variantName) {
+    const variants = Array.isArray(product.variants) ? product.variants : [];
+    const selected = variants.find(variant => variant && variant.name === variantName);
+    if (!selected) return null;
+    price = Number(selected.price);
+  }
+  return Number.isFinite(price) && price > 0 ? price : null;
+}
+
 module.exports = {
   STORE_CONFIG,
   resolveSafeOrigin,
   applySecureCors,
   validateStripeSession,
   escapeHtml,
-  maskEmail
+  maskEmail,
+  resolveProductPrice
 };

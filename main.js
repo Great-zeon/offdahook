@@ -138,12 +138,17 @@ document.addEventListener('DOMContentLoaded', () => {
     video.setAttribute('playsinline', 'true');
   });
 
-  // Track currently playing videos with a safe concurrency cap
-  const MAX_CONCURRENT_VIDEOS = 6;
+  // Keep decoder use low on mobile and data-saver connections. Reserve a slot
+  // before play() resolves so a batch of observer events cannot exceed the cap.
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveDataEnabled = Boolean(navigator.connection && navigator.connection.saveData);
+  const isSmallScreen = window.matchMedia('(max-width: 767px)').matches;
+  const MAX_CONCURRENT_VIDEOS = saveDataEnabled ? 1 : (isSmallScreen ? 2 : 3);
+  const allowAmbientVideo = !prefersReducedMotion && !saveDataEnabled;
   const currentlyPlaying = new Set();
 
   function safePlayVideo(video) {
-    if (!video || currentlyPlaying.has(video)) return;
+    if (!allowAmbientVideo || !video || currentlyPlaying.has(video)) return;
     
     // If at cap, pause the oldest playing video
     if (currentlyPlaying.size >= MAX_CONCURRENT_VIDEOS) {
@@ -154,12 +159,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     video.muted = true;
+    currentlyPlaying.add(video);
     const playPromise = video.play();
-    if (playPromise !== undefined) {
-      playPromise.then(() => {
-        currentlyPlaying.add(video);
-      }).catch(() => {
-        // Autoplay policy or interrupt, handle silently
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        currentlyPlaying.delete(video);
       });
     }
   }
@@ -3311,6 +3315,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const customerName = order.customer_name || order.customerName || 'Valued Crown Client';
       const orderId = order.id || 'ODH-ORDER';
       const total = parseFloat(order.total_amount || order.totalAmount || 0);
+      const shippingAmount = parseFloat(order.shipping_amount || order.shippingAmount || 0);
       const fulfillmentStatus = order.fulfillmentStatus || order.fulfillment_status || 'Pending';
       const isBackordered = fulfillmentStatus === 'Backordered_Action_Required';
       const shippingAddress = typeof order.shipping_address === 'string'
@@ -3341,10 +3346,13 @@ document.addEventListener('DOMContentLoaded', () => {
         ${backorderNotice}
         <div style="border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:10px; margin-bottom:10px;">
           <div style="font-size:11px; text-transform:uppercase; color:#8E8A9F;">Shipping Destination:</div>
-          <div style="color:#FFFFFF; font-weight:600;">${shippingAddress}</div>
           <div style="color:#FFFFFF; font-weight:600;">${escapeConfirmHtml(shippingAddress)}</div>
         </div>
         ${itemsHtml}
+        <div style="display:flex; justify-content:space-between; margin-top:8px; color:#A39EB2;">
+          <span>Delivery:</span>
+          <span>$${shippingAmount.toFixed(2)} USD</span>
+        </div>
         <div style="display:flex; justify-content:space-between; border-top:1px solid rgba(255,255,255,0.08); padding-top:10px; margin-top:10px; font-weight:800; font-size:14.5px;">
           <span>Total Paid:</span>
           <span style="color:var(--pink-light);">$${total.toFixed(2)} USD</span>
