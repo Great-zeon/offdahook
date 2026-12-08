@@ -2914,8 +2914,8 @@ document.addEventListener('DOMContentLoaded', () => {
       { id: 'grip-and-glide-braid-jam', title: 'Grip and Glide Braid Jam', price: 15.00, stock: 20, image: 'assets/shop/grip-and-glide-braid-jam-enhanced.jpg' },
       { id: 'aloe-rose-water-spritzer', title: 'Aloe Rose Water Spritzer', price: 25.00, stock: 15, image: 'assets/shop/aloe-rose-water-spritzer-enhanced.jpg' },
       { id: 'loc-butta-sauce', title: 'Loc Butta Sauce', price: 25.00, stock: 14, image: 'assets/shop/loc-butta-sauce-enhanced.jpg' },
-      { id: 'citrus-quench-clarifying-shampoo', title: 'Citrus Quench Clarifying Shampoo', price: 25.00, stock: 12, image: 'assets/shop/citrus-quench-clarifying-shampoo-enhanced.jpg' },
-      { id: 'citrus-quench-hydrating-conditioner', title: 'Citrus Quench Hydrating Conditioner', price: 25.00, stock: 12, image: 'assets/shop/citrus-quench-hydrating-conditioner-enhanced.jpg' },
+      { id: 'citrus-quench-clarifying-shampoo', title: 'Citrus Quench Clarifying Shampoo', price: 25.00, stock: 12, image: 'assets/shop/loc-buffet-bundle-package-enhanced.jpg' },
+      { id: 'citrus-quench-hydrating-conditioner', title: 'Citrus Quench Hydrating Conditioner', price: 25.00, stock: 12, image: 'assets/shop/loc-buffet-bundle-package-enhanced.jpg' },
       { id: 'off-da-hook-oil-drip-comb', title: 'Off Da Hook Oil Drip Comb', price: 19.99, stock: 10, image: 'assets/shop/off-da-hook-oil-drip-comb-enhanced.jpg' },
       { id: 'the-children-s-line', title: "Perfect Paige's Unicorn Magic Hair System", price: 49.99, stock: 8, image: 'assets/shop/the-children-s-line-enhanced.jpg' },
       { id: 'fully-loaded-regrowth-system', title: 'Fully Loaded Regrowth System', price: 100.00, stock: 7, image: 'assets/shop/fully-loaded-regrowth-system-enhanced.jpg' }

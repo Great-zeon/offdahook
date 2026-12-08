@@ -312,8 +312,9 @@ def run_suite():
           "pathname.startsWith('/api/')" in sw_js)
 
     netlify_toml = read_text("netlify.toml") if os.path.exists("netlify.toml") else ""
-    check("SEO-NETLIFY-CFG", "Architecture", "netlify.toml defines publish, functions, /api/* redirect, /carrers 301, and noindex headers",
-          'publish = "."' in netlify_toml and
+    check("SEO-NETLIFY-CFG", "Architecture", "netlify.toml builds an allowlisted dist folder, configures functions, /api/* redirect, /carrers 301, and noindex headers",
+          'command = "npm run build"' in netlify_toml and
+          'publish = "dist"' in netlify_toml and
           'functions = "netlify/functions"' in netlify_toml and
           'from = "/api/*"' in netlify_toml and
           'to = "/.netlify/functions/:splat"' in netlify_toml and

@@ -4,6 +4,8 @@
   "description": "Off Da Hook Salon Suites E-Commerce & Inventory Management",
   "main": "main.js",
   "scripts": {
+    "build": "node scripts/build-site.js",
+    "test:site": "node test_site_build.js",
     "start": "serve ."
   },
   "dependencies": {
